@@ -13,7 +13,7 @@ algoritmos matemáticos, treinamento, inferência clínica ou segmentação.
 | `make bench` | Python 3.11+ | Phase 4 A/B CPU e Phase 7 e2e: baseline, mock correto e mock incorreto |
 | `make smoke-gpu` | workstation NVIDIA, driver, CUDA/nvcc, Rust, Python CUDA/PyTorch | probes CUDA **reais**, eventos GPU, logs e registro GPU-local |
 
-**Regra de aceitação:** `make test` + `make bench` passam no
+Para executar `make test` localmente, instale a mesma dependência\nversionada exigida pelos schemas da Fase 5:\n\n```bash\npython3 -m pip install jsonschema==4.23.0\n```\n\n**Regra de aceitação:** `make test` + `make bench` passam no
 CI Linux CPU, `cuda-source` compila CUDA 13.3 sem GPU e o plugin
 `mock_corrupt_first` é rejeitado. Nada disso comprova execução na
 RTX 5070 Ti. `experiment-ready` descreve o harness, não hardware verificado.
