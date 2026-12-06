@@ -301,19 +301,38 @@ identidade clínica independente e coordenadas originais WSI.
 Nenhuma delas é presumida como resolvida para fechar
 a infraestrutura de validação.
 
-## Fase 6 — Registro e reprodutibilidade de experimentos [PLANEJADA]
+## Fase 6 — Registro e reprodutibilidade de experimentos [CONCLUÍDA COMO INFRAESTRUTURA]
 
-- [ ] Manifest imutável: Git SHA, versão do kernel, modelo/checkpoint hash,
-  hash do dataset/fixture, hardware, driver, CUDA, Rust, config e seed.
-- [ ] API/CLI para coletar e comparar resultados entre duas execuções,
-  com distinção `CPU-CI`, `GPU-local` e `source-only`.
-- [ ] Relatórios versionados JSON/CSV e resumo Markdown, sem dados privados.
-- [ ] Regression gates para corretude e relatórios de benchmark; tempo
-  instável não pode causar falso negativo no CI.
-- [ ] Guardar resultados negativos, OOM e exclusões com causa explícita.
+**Objetivo:** registrar e comparar experimentos de modo verificável sem
+transformar tempos de CI em ganhos científicos, sem alegar GPU executada
+e sem exportar novas imagens/máscaras ORCA.
+[Contrato e comandos](docs/phase6-reproducibility.md).
 
-**Gate:** repetir relatórios sobre os mesmos operadores numéricos e
-exemplos derivados do acervo, com hashes e transformações idênticos.
+- [x] Manifest de execução endereçado por SHA-256 contendo Git SHA,
+  kernel smoke revision, identificador de modelo/checkpoint, hashes SHA-256
+  das configurações/fixtures e source tree ORCA, seed, plataforma,
+  ferramenta Rust e metadados de GPU/driver/CUDA quando efetivamente aferidos.
+  **Hash de bytes de pesos permanece null sem pesos conferidos.**
+- [x] CLI `scripts/phase6_registry.py collect/compare` para registrar
+  e comparar `CPU-CI`, `GPU-local` ou `source-only`, exigindo eventos
+  CUDA reais para afirmar execução GPU.
+- [x] Relatórios JSON imutáveis por digest e projeções CSV e Markdown,
+  contendo somente informações técnicas agregadas, sem identificadores de
+  casos, arquivos PNG, pesos ou máscaras derivados.
+- [x] Gates de identidade de entradas, seed, corretude, profile, estado
+  da execução e proveniência; variações de latência **não** causam
+  falso negativo na CI.
+- [x] Preservar causas sanitizadas para `failed`, `oom` e `excluded`;
+  testes negativos para falsificação de GPU, proveniência, sucesso e hash.
+- [x] CI dedicada executa o benchmark CPU real de infraestrutura,
+  registra duas execuções equivalentes, compara e publica somente metadados:
+  [Actions](https://github.com/jhserodio/exploring-vit-algorithms-improvments/actions/runs/47695801489).
+
+**Gate:** CI Phase 6 concluída com sucesso, contratos e repetição dos
+mesmos inputs de operador aferidos. Os 200 pares ORCA permanecem
+identificados via manifest/locks, sem gerar ou redistribuir imagens;
+a execução física na RTX 5070 Ti e o digest de pesos reais não são
+afirmados. Implementação científica permanece para branches futuras.
 
 ## Fase 7 — Prontidão da sandbox [PLANEJADA]
 
