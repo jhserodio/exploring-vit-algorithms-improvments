@@ -222,3 +222,30 @@ Os benchmarks de CPU são fixtures de instrumentação, não aceleração
 científica. Não há inferência clínica nem inferência DINOv2 em CUDA.
 `experiment-ready` significa que o harness para experimentos futuros
 está pronto; `gpu-verified` exige execução na RTX física e logs reais.
+
+
+## Revisão planejada: fases 3-R a 7-R
+
+A [auditoria de integração e refatoração](docs/roadmap-refactor-3-7.md)
+e o [roadmap](roadmap.md) registram uma segunda trilha **aberta**:
+conectar o despacho dos operadores ao forward real do DINOv2, medir
+operações efetivamente executadas, associar proveniência ORCA aos resultados
+e exigir dois runs independentes para comparação.
+
+**Importante:** a conclusão histórica das fases 3–7 descreve a
+**sandbox de contratos e mocks**, não comprova que o modelo real já
+aceite operadores intercambiáveis. O estado
+`algorithm-experiment-ready` permanece pendente.
+A branch `feat/updating-roadmap` é somente documental, com testes de
+consistência do plano; a implementação virá depois.
+
+Para verificar o plano junto com os contratos originais:
+```bash
+python3 -m unittest discover -s scripts -p 'test_roadmap_review.py' -v
+make preflight
+make test
+make bench
+```
+
+Nenhuma modificação foi feita nas fases 1 e 2, no
+`ORCA_512x512/`, nos modelos ou nos kernels.
