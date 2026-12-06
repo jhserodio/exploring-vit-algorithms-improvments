@@ -118,3 +118,26 @@ JSON agregado em `results/` (ignorado pelo Git).
 **Fora do escopo:** execução CUDA real, novos backbones,
 treino supervisionado, dados de pacientes adicionais,
 alteração das imagens ou máscaras ORCA.
+
+## Evolução planejada — Fase 3-R (ainda aberta)
+
+A conclusão desta fase refere-se **somente à arquitetura mock/CPU de
+contratos**. A execução real do DINOv2 hoje ocorre diretamente em
+`dinov2.rs`, enquanto `AblationRouter` avalia fixtures em módulo
+separado: **não existe substituição de atenção durante forward real**.
+
+A nova Fase 3-R exige:
+
+- Dividir `ModelAdapter`, `OperationBackend`, `ExperimentSpec` e
+  `ExperimentRunner`, com rota explícita por operador e bloco.
+- Preservar o caminho legado do checkpoint DINOv2, comparar
+  referência/identity/corrupt-first **dentro do forward real**.
+- Preservar contrato `[CLS,patches]`, grade 37×37, CHW, sem registers
+  indevidos; revisar o registry Python que atualmente aceita apenas mocks.
+- Acrescentar QKV/atenção escalada e trace de camada sem ampliar
+  escopo para algoritmos novos, treinamento ou execução GPU fictícia.
+- Reexecutar a paridade V0/HF e o harness F2 com dados imutáveis.
+
+**Aceite:** R3-01..R3-09 no
+[plano completo](roadmap-refactor-3-7.md). Nenhum desses itens
+foi implementado por esta atualização de roadmap.

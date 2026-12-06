@@ -169,3 +169,20 @@ resultados ficam fora do controle de versão via \`.gitignore\`.
 
 Escopo da branch permanece exclusivamente o sandbox; a
 otimização e os estudos científicos pertencem a branches futuras.
+
+## Evolução planejada — Fase 4-R (ainda aberta)
+
+O benchmark atual **não** mede execução de operações injetadas no
+DINOv2 real: o CI CPU usa checksum/sleep, o smoke CUDA usa operações
+PyTorch elementares. O objetivo 4-R é construir um workload plugável
+que meça a operação/bloco/forward executado pela Fase 3-R.
+
+Os novos perfis declararão identidade das entradas/pesos, shape real,
+camada/operador selecionado, precisão, backend, aquecimento/JIT e
+método de medição. O gate numérico precede a análise de latência.
+H2D/D2H e operação CUDA Rust não podem ser inferidos de eventos
+medidos por um executor PyTorch independente.
+
+**Aceite:** R4-01..R4-03 no
+[plano completo](roadmap-refactor-3-7.md). Os testes anteriores de
+estatística e detecção de falsos GPUs permanecem válidos.

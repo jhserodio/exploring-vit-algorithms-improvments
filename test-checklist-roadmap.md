@@ -105,10 +105,34 @@ história de binarização e coordenadas WSI; não bloquear a
 instrumentação nem fingir comprovação.
 [Especificação](docs/phase5-provenance.md).
 
-## Fases 6–7 [PLANEJADAS]
+## Fases 6–7 — Registro e prontidão mock [CONCLUÍDAS COMO INFRAESTRUTURA]
 
-- [ ] Proveniência e relatórios reproduzíveis.
-- [ ] CLI/runbook e teste end-to-end da sandbox.
+- [x] Fase 6: execução metadata-only, identidade de inputs, JSON SHA-256,
+  comparação, falhas/OOM/exclusões e relatórios CSV/Markdown.
+- [x] Fase 7: `make preflight/test/bench/smoke-gpu`, pipeline de
+  identidade/corrupção de GEMM mock, benchmark CPU e registro.
+- [x] CI de testes CPU/Rust e source-build CUDA aprovada:
+  [evidência](https://github.com/jhserodio/exploring-vit-algorithms-improvments/actions/runs/47696183595).
 
-**Fora da branch:** forward CUDA completo, otimizações
-algorítmicas, novos modelos reais, treinamento, estudo clínico.
+**Limitação:** identidade e corrupção são mock; benchmark mede
+checksum/sleep, não inferência real ou novo algoritmo.
+
+## Fases 3-R..7-R — Prontidão algorítmica [ABERTAS]
+
+Ver [auditoria e plano detalhados](docs/roadmap-refactor-3-7.md) e
+[roadmap atualizado](roadmap.md).
+
+- [ ] 3-R: operação selecionável **dentro** do forward DINOv2 real,
+  com identidade/corrupção e paridade V0/HF.
+- [ ] 4-R: benchmark da operação/bloco/forward efetivamente medidos;
+  corretude antes de latência.
+- [ ] 5-R: proveniência entrada ORCA→feature/medição, sem criar
+  máscaras nem inventar significado clínico.
+- [ ] 6-R: manifesto de operador/candidato/checkpoint e
+  **duas execuções independentes**.
+- [ ] 7-R: aceite end-to-end DINOv2 real, mantendo testes
+  mock rápidos, CUDA-source e comandos operacionais.
+
+**Fora desta branch de replanejamento:** implementação dos itens
+3-R..7-R, forward CUDA completo, algoritmos otimizados, novos
+backbones reais, treinamento e resultados de qualidade OSCC.

@@ -173,3 +173,19 @@ sem identidades individuais.
 **Gate:** integridade e proveniência técnica verificadas;
 lacunas legais, históricas e clínicas *registradas como
 desconhecidas*, nunca preenchidas sem documentação.
+
+## Evolução planejada — Fase 5-R (ainda aberta)
+
+Preservar os 200 pares originais, a linhagem e os validadores existentes.
+Conectar a cadeia `ORCA SHA → preprocess V0 → operação/execução →
+digest de features/medição` somente via metadados.
+`operation_measurement` deverá ter proveniência própria; não utilizar
+`mask_patch_coverage` como fonte de tempo/erro de algoritmo.
+
+Os campos de posição física WSI continuam `null` sem evidência,
+o significado clínico de 0/255 continua não confirmado, e a validação
+de divisão por caso inferido não substitui metadados de pacientes.
+
+**Aceite:** R5-01..R5-02 no
+[plano completo](roadmap-refactor-3-7.md). Não há novas imagens,
+máscaras, rótulos ou alegações clínicas nesta revisão.
