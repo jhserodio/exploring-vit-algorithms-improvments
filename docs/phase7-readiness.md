@@ -137,7 +137,7 @@ Se ocorrer erro:
 ## Checklist para futuras branches científicas
 
 1. Criar **nova branch** para cada hipótese; não desenvolver o
-   algoritmo nesta `feat/testing-background`.
+   algoritmo junto com a infraestrutura de mocks.
 2. Congelar entradas, pré-processamento, seed, checkpoint real e
    hashes de pesos quando os pesos estiverem disponíveis.
 3. Isolar ORCA original (200 pares) e respeitar a política de
