@@ -13,7 +13,14 @@ algoritmos matemáticos, treinamento, inferência clínica ou segmentação.
 | `make bench` | Python 3.11+ | Phase 4 A/B CPU e Phase 7 e2e: baseline, mock correto e mock incorreto |
 | `make smoke-gpu` | workstation NVIDIA, driver, CUDA/nvcc, Rust, Python CUDA/PyTorch | probes CUDA **reais**, eventos GPU, logs e registro GPU-local |
 
-Para executar `make test` localmente, instale a mesma dependência\nversionada exigida pelos schemas da Fase 5:\n\n```bash\npython3 -m pip install jsonschema==4.23.0\n```\n\n**Regra de aceitação:** `make test` + `make bench` passam no
+Para executar `make test` localmente, instale a mesma dependência
+versionada exigida pelos schemas da Fase 5:
+
+```bash
+python3 -m pip install jsonschema==4.23.0
+```
+
+**Regra de aceitação:** `make test` + `make bench` passam no
 CI Linux CPU, `cuda-source` compila CUDA 13.3 sem GPU e o plugin
 `mock_corrupt_first` é rejeitado. Nada disso comprova execução na
 RTX 5070 Ti. `experiment-ready` descreve o harness, não hardware verificado.
@@ -156,3 +163,22 @@ Se ocorrer erro:
   na workstation NVIDIA e logs preservados.
 - Qualidade clínica, novos algoritmos e forward GPU completo:
   **não implementados** nesta branch.
+
+## Evolução planejada — Fase 7-R (ainda aberta)
+
+O fluxo atual `phase7_pipeline.py` prova
+`GEMM mock 4×3 → identidade/corrupção → checksum/sleep → registro`.
+Não prova injeção em forward real ou speedup ViT.
+O fechamento R7 exige E2E de checkpoint DINOv2 real com operador
+selecionado na rede, trace/erros de CLS e patches, benchmark da
+operação realmente executada e manifest versionado da F6-R.
+
+Retém `make preflight/test/bench/smoke-gpu` e acrescentará
+comando pesado de referência CPU; CUDA compilado não deve se tornar
+automaticamente `gpu-verified`. Testes completos de V0/F2
+precisam rodar com alterações em dispatcher/backend.
+
+**Aceite:** R7-01..R7-03 no
+[plano completo](roadmap-refactor-3-7.md). A fase 7 histórica
+continua concluída como **sandbox-ready**, não
+`algorithm-experiment-ready`.
