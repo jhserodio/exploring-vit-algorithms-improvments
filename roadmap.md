@@ -1,6 +1,6 @@
 # ViT Research Sandbox — Environment, Contracts, Tests & Benchmarks
 
-**Branch:** `feat/testing-background`  
+**Baseline histórico:** implementação consolidada na antiga branch `feat/testing-background`, agora documentada na `main`.  
 **Scope:** preparar uma sandbox reprodutível para investigar, no futuro,
 otimizações matemáticas em backbones visuais (inicialmente DINOv2 Base) e
 seu impacto sobre padrões histopatológicos de OSCC.  
@@ -9,9 +9,9 @@ devem ser registradas por scripts, não presumidas.
 **Toolchain-alvo:** Rust 2024, CUDA 13.3, NVIDIA CUDA Rust Tile
 (`cutile = "=0.5.0"`), `ndarray` CPU como oráculo.
 
-**Regra de escopo:** nesta branch implementamos SOMENTE configuração,
+**Regra de escopo das fases 1–7 concluídas:** implementamos somente configuração,
 ambiente, scaffolding, contratos, fixtures, oráculos, testes, benchmarks,
-CI, relatórios e mecanismos de comparação. **Não implementamos aqui novos
+CI, relatórios e mecanismos de comparação. **Não implementamos nessa etapa novos
 algoritmos de otimização, treinamento supervisionado, classificação de câncer,
 segmentação clínica, nem o forward CUDA completo do modelo.** Esses são
 trabalhos de futuras branches de experimentos, após a sandbox estar pronta.
@@ -463,7 +463,7 @@ validação local separada, nunca inferida da compilação da CI.
 F4-R (medição) → F5-R/F6-R (proveniência/registry) →
 F7-R (aceite). F5 técnica histórica continua concluída.
 
-**Escopo de `feat/updating-roadmap`:** apenas a especificação
+**Escopo original da revisão documental:** especificação
 e testes automáticos de consistência desta revisão. Todas as
 caixas **3-R..7-R permanecem desmarcadas**, porque a implementação
 pertence às próximas etapas da sandbox.
@@ -475,7 +475,8 @@ pertence às próximas etapas da sandbox.
   scripts e Compose validados; pode encerrar Fase 1.
 - `gpu-verified`: smoke executado na RTX 5070 Ti com logs reais;
   **não presumir que ocorreu**.
-- `experiment-ready`: somente depois da Fase 7 e dos testes de mock.
+- `sandbox-ready` (anteriormente chamado `experiment-ready`): pipeline de mocks, configuração e relatórios concluídos.
+- `algorithm-experiment-ready`: pendente até despacho de candidatos no forward real, medição e gates 3-R..7-R.
 
 A CI do projeto publica apenas evidências de testes e infraestrutura. O
 resultado de V0 não autoriza afirmações sobre detecção de câncer ou
