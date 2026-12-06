@@ -31,4 +31,4 @@ A organização original de `feat/testing-background` foi consolidada na `main`.
 
 Conforme [roadmap detalhado](../docs/roadmap-refactor-3-7.md): definir `ExperimentSpec`/`OperationBackend`, despachar operações por camada real do DINOv2, introduzir trace opcional, garantir paridade com V0, medir backend verdadeiro, registrar proveniência de cada execução e finalizar E2E com checkpoint. Nenhuma dessas tarefas foi dada como encerrada apenas pela redação do relatório.
 
-**Fonte de decisões:** [reavaliação de escopo](../docs/roadmap-reassessment.md) e [roadmap histórico](roadmap.md).
+**Fonte de decisões:** [reavaliação de escopo](../docs/roadmap-reassessment.md) e [roadmap histórico](../roadmap.md).
