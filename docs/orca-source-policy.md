@@ -64,11 +64,15 @@ isso não torna automaticamente sua redistribuição autorizada.
 Qualquer mudança de hospedagem ou remoção do Git exige
 decisão explícita do responsável pelo repositório.
 
-A pendência de comprovação da licença, interpretação clínica
-binária e origem da transformação permanece controlada no
-**gate de proveniência da Fase 5**; não bloquear a construção
-de ferramentas de teste de integridade e geometria da Fase 2,
-que tratam apenas os **valores 0 e 255**.
+A [Fase 5](phase5-provenance.md) agora contém **registro
+versionado e testes de fail-closed** para direitos,
+semântica binária e metadados WSI. A conferência do site
+original confirmou declaração de finalidade educacional
+e pedido de citação, **mas não uma licença expressa
+de redistribuição**. A falta de licença, a origem da
+binarização e o significado clínico continuam pendências
+de comprovação externa; não se tornam permissões por
+termos completado a instrumentação.
 
 ## Como reproduzir a auditoria sem exportar imagens
 

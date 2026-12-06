@@ -81,9 +81,11 @@ para esconder a perda; relatá-la explicitamente.
 
 ## Proveniência e riscos ainda abertos
 
-- Falta manifest por par com `case_id`/`core_index`,
-  `source_image_sha256`, `annotation_sha256`,
-  `split`, semântica da variante binária e transformações.
+- **Resolvido como infraestrutura:** existe
+  [manifest SHA-256 imutável por par](../experiments/fixtures/orca-manifest.json)
+  e [linhagem de métricas reais](phase5-provenance.md);
+  a semântica clínica da variante binária continua
+  não comprovada.
 - Não há metadados verificáveis nesta árvore que permitam
   reconstruir origem WSI `x/y`, nível piramidal ou
   `micrometers_per_pixel`. Tratar como desconhecidos até
@@ -104,12 +106,15 @@ para esconder a perda; relatá-la explicitamente.
 
 ## Consequências para a sandbox
 
-**Fase 2:** já existe corpus de entrada validado.
-Faltam manifest, transformador de máscara pareada, parser
-de classes, alinhamento imagem↔37×37 e comparadores negativos.
+**Fases 2 e 5 (instrumentação concluída):** corpus auditado,
+manifest, transformação de máscaras pareadas, alinhamento de
+37×37, comparadores negativos, isolamento de grupos
+caso/slide e catálogo de proveniência.
+[Detalhes da Fase 5](phase5-provenance.md).
 
-**Fase 5:** conferir split por caso/slide, proveniência física
-quando existente e política de uso, sem gerar máscaras.
+**Pendente externo:** licença, histórico de conversão
+binária e escala/posição original em WSI, não fornecidos
+no corpus versionado.
 
 **Fases 3/4/6:** reutilizar hashes, casos e métricas para
 oráculo, comparação A/B e report. Não criar novos modelos

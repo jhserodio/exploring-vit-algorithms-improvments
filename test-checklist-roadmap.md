@@ -83,10 +83,30 @@ nem de inferência do modelo completo. [Fase 1](PHASE1.md).
 performance da RTX 5070 Ti nem forward DINOv2 CUDA.
 [Detalhes Fase 4](docs/phase4-benchmarks.md).
 
-## Fases 5–7 [PLANEJADAS]
+## Fase 5 — proveniência e integridade do ORCA [CONCLUÍDA COMO INFRAESTRUTURA]
 
-- [ ] Validar esquema binário ORCA e proveniência WSI/µm/px
-  quando disponível, preservando os dois cores por caso.
+- [x] Grupos de caso/lâmina TCGA, core e split original
+  protegidos contra vazamento e duplicata exata.
+- [x] Manifest binário 0/255 e fonte TCGA/ORCA auditados
+  sem converter pixels em rótulos clínicos comprovados.
+- [x] Schema WSI físico com x/y/level/magnificação/µm/px
+  como `null` até haver proveniência real.
+- [x] Site e artigo de origem revisados; direito de
+  redistribuição **não confirmado** e política
+  **não criar/distribuir cópias novas** registrada.
+- [x] Grafo de linhagem e digest de métricas 37×37
+  de 200 máscaras reais; testes de derivações
+  inválidas, crop, hashes e splits.
+- [x] Schemas e CI de métricas/relatório agregado
+  sem imagens, IDs individuais ou alegações clínicas.
+
+**Pendências externas mantidas:** autorização de redistribuição,
+história de binarização e coordenadas WSI; não bloquear a
+instrumentação nem fingir comprovação.
+[Especificação](docs/phase5-provenance.md).
+
+## Fases 6–7 [PLANEJADAS]
+
 - [ ] Proveniência e relatórios reproduzíveis.
 - [ ] CLI/runbook e teste end-to-end da sandbox.
 

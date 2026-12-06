@@ -85,3 +85,21 @@ e registro espacial. Inventário: [ORCA](orca-dataset-audit.md).
 Os PNGs estão atualmente commitados no Git público;
 não afirmar que ainda se encontram fora do repositório.
 Revisar atribuição e redistribuição antes de criar novas cópias.
+
+
+## Estado de proveniência após a Fase 5 — 2026-12-06
+
+A Fase 5 concluiu o **instrumento de auditoria** e os
+contratos de métricas, com 200 pares de entrada e
+200 derivações numéricas de cobertura rastreadas.
+[Política e testes](phase5-provenance.md).
+
+A documentação oficial ORCA confirma origem TCGA,
+100 amostras de validação e 100 de teste, uso educacional
+e pedido de citação. A publicação histórica descreve
+máscaras com três classes; a versão local contém 0/255.
+O campo `training` da árvore local não comprova
+ser a validação oficial. Direitos de redistribuição da
+cópia existente, interpretação clínica exata e escala
+WSI permanecem **não verificados**; o projeto adota
+`do_not_redistribute_new_copies` até evidência externa.

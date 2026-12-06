@@ -39,6 +39,12 @@ clínica ou avaliação real de câncer.
   e depende de GPU física**, ainda não executada localmente.
   [Fase 4](docs/phase4-benchmarks.md),
   [CI](.github/workflows/phase4-benchmarks.yml).
+- **Fase 5: schemas e integridade ORCA concluídos.** Grafo de
+  proveniência por imagem/máscara e métricas numéricas derivadas,
+  política de isolamento de case/slide/core, hashes e splits,
+  campos WSI desconhecidos, schemas técnicos e testes adversariais.
+  [Fase 5](docs/phase5-provenance.md) e
+  [CI](.github/workflows/phase5-provenance.yml).
 
 `source-ready` e `sandbox-config-ready` não significam que
 a RTX 5070 Ti já executou os kernels. O estado `gpu-verified`
@@ -128,6 +134,23 @@ aritmética pequena com eventos reais e sem fallback.
 A execução local da RTX 5070 Ti ainda precisa ser feita;
 consulte [os critérios de medição](docs/phase4-benchmarks.md).
 
+## Verificar proveniência e integridade ORCA — Fase 5
+
+```bash
+python3 -m pip install jsonschema==4.23.0
+python3 -m unittest discover -s scripts -p 'test_phase5.py' -v
+python3 scripts/phase5_provenance.py \
+  --summary results/phase5/summary.json \
+  --lineage results/phase5/lineage.json
+```
+
+O auditor lê os 200 pares ORCA, valida o Git tree lock,
+os hashes, os casos/lâminas e calcula somente métricas de
+máscaras reais. O grafo com IDs de caso fica em `results/`,
+fora do Git; a CI publica apenas o resumo agregado.
+**O direito de redistribuir a cópia binária, o mapeamento
+clínico e a escala física WSI permanecem não verificados.**
+
 ## GPU local: instrumentação, não algoritmo de pesquisa
 
 ```sh
@@ -162,6 +185,7 @@ Para repetir localmente, consultar [PHASE0.md](PHASE0.md).
 [Harness de testes Fase 2](docs/phase2-test-harness.md) ·
 [Adaptadores Fase 3](docs/phase3-adapters.md) ·
 [Benchmark Fase 4](docs/phase4-benchmarks.md) ·
+[Proveniência Fase 5](docs/phase5-provenance.md) ·
 [Checklist operacional](test-checklist-roadmap.md).
 
 O harness lê os pares já existentes em `ORCA_512x512/`; para

@@ -256,27 +256,50 @@ operacional externa pendente**, com procedimento pronto em
 `scripts/v4-gpu-benchmark.sh`. Esta fase conclui
 instrumentação, não medições científicas de inferência.
 
-## Fase 5 — Schemas de proveniência e integridade do acervo [PLANEJADA]
+## Fase 5 — Proveniência e integridade ORCA [CONCLUÍDA COMO INFRAESTRUTURA]
 
-- [ ] Completar a política de casos TCGA: dois cores de uma mesma
-  origem ficam no mesmo split; manter training/testing originais
-  e detectores de duplicatas ou derivados entre grupos.
-- [ ] Validar manifest da versão binária ORCA e origem do
-  rótulo 255, sem presumir equivalência com as três classes
-  descritas nos estudos do dataset original.
-- [ ] Definir metadata opcional WSI, nível, magnificação e
-  micrômetros por pixel: ausência = desconhecido, não inferido.
-- [ ] Verificar permissão de uso/redistribuição e atribuição
-  dos arquivos **já commitados no repositório público**;
-  registrar decisão sem mudar o dataset automaticamente.
-- [ ] Testar proveniência e transformações a partir das imagens
-  e máscaras existentes, sem gerar outras imagens/anotações.
-- [ ] Especificar apenas formatos e esquemas de métricas para
-  experimentos futuros, sem treinar modelos nem medir eficácia clínica.
+**Objetivo:** garantir origem rastreável, isolamento de casos e
+transformações declaradas sobre os pares ORCA já existentes,
+sem atribuir significado clínico ou WSI físico sem evidência.
+[Relatório técnico](docs/phase5-provenance.md).
 
-**Gate:** provenance documentada, splits preservados, artefatos
-derivados identificáveis e nenhuma inferência física sem dados.
+- [x] Implementar política de grupos **TCGA case/slide/core**,
+  preservando os splits originais e verificando em CI os **101
+  grupos de caso/lâmina** sem interseção, duplicatas byte a byte
+  e derivações declaradas atravessando splits. Cópias visuais não
+  declaradas continuam uma limitação explicitamente registrada.
+- [x] Validar o manifest SHA-256 e a variante **binária 0/255**
+  realmente presente, distinguindo-a da máscara **de três classes
+  descrita na publicação original**; manter a origem da
+  binarização e mapeamento clínico como **não verificados**.
+- [x] Definir no schema e validador os campos de WSI `x/y`,
+  nível, magnificação e `micrometers_per_pixel` como
+  explicitamente `null` até existir evidência verificável;
+  nunca inferir escala física de 512×512.
+- [x] Confrontar o [site oficial ORCA](https://sites.google.com/unibas.it/orca/home)
+  com o [artigo de origem](https://www.mdpi.com/2076-3417/10/22/8285);
+  registrar citação, finalidade educacional e **ausência de
+  licença de redistribuição comprovada**. Decisão operacional:
+  **não criar/distribuir cópias novas**; os PNGs já commitados
+  não são movidos, removidos ou republicados automaticamente.
+- [x] Registrar grafo imutável de proveniência para imagens/máscaras
+  originais e derivados **apenas numéricos**: SHA-256, parent,
+  split, geometria, crop 512→592→518, grade 37×37 e
+  digest das métricas. Rejeitar órfãos, adulterações e
+  troca de casos, transformações ou origens.
+- [x] Versionar schemas para lineage, métricas técnicas e
+  relatório agregado; testar rejeição de rótulos clínicos
+  inventados, métricas de diagnóstico, falsos direitos
+  e resultados de GPU não executados. Executar auditoria
+  dos 200 pares na CI e publicar **somente resumo agregado**.
 
+**Gate técnico:** auditoria de 200 pares, 200 derivados numéricos
+e testes negativos passam; splits, hashes e proveniência
+espacial são verificáveis. **Pendências documentais externas:**
+licença efetiva de redistribuição, história da variante binária,
+identidade clínica independente e coordenadas originais WSI.
+Nenhuma delas é presumida como resolvida para fechar
+a infraestrutura de validação.
 
 ## Fase 6 — Registro e reprodutibilidade de experimentos [PLANEJADA]
 
