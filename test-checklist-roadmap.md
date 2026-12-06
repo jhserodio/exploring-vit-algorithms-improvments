@@ -26,28 +26,30 @@ benchmarks e interfaces; não implementa algoritmos de pesquisa.
 e guardar os resultados. Não é evidência de algoritmo otimizado
 nem de inferência do modelo completo. [Fase 1](PHASE1.md).
 
-## Fase 2 — ORCA e harness [AUDITORIA CONCLUÍDA; IMPLEMENTAÇÃO PENDENTE]
+## Fase 2 — ORCA e harness [CONCLUÍDA]
 
-- [x] Auditar 400 PNGs ORCA: **200 pares** 512×512 (100 treino /
-  100 teste), todos pareados, íntegros e sem duplicatas.
-- [x] Verificar classes reais **0/255** nas 200 máscaras,
-  101 IDs TCGA sem overlap de treino/teste e
-  [evidência](https://github.com/jhserodio/exploring-vit-algorithms-improvments/actions/runs/45269827098).
-- [x] Quantificar perda aproximada no crop V0: **8,78%** dos
-  pixels 255 excluídos; 59/200 máscaras perdem mais de 10%.
-- [ ] Documentar origem da variante binária e autorização
-  de redistribuição do ORCA já rastreado no Git.
-- [ ] Criar manifest imutável de pares/hashes/TCGA-case/split.
-- [ ] Implementar oráculo, executor mock e comparador numérico.
-- [ ] Implementar alinhamento imagem/máscara 512→592→518,
-  nearest-neighbor na máscara e grade 37×37.
-- [ ] Executar testes negativos de máscara trocada, classe
-  inválida, crop incorreto e split com vazamento.
-- [ ] Relatórios JSON por caso e CI de regressão sem
-  publicar imagens/máscaras derivadas.
+- [x] Verificar 400 PNGs e 200 pares, 100/100 por split,
+  101 IDs TCGA, máscaras binárias **0/255**, sem overlaps.
+- [x] Medir perda geométrica aproximada de pixels 255
+  no crop V0: **8,78%**, com 59/200 máscaras acima de 10%.
+- [x] Documentar origem ORCA, citação e **status não confirmado**
+  dos direitos de redistribuição/mapeamento clínico.
+  [Política](docs/orca-source-policy.md); verificação
+  externa continua na **Fase 5**.
+- [x] Congelar [manifest SHA-256 de 200 pares](experiments/fixtures/orca-manifest.json),
+  schema JSON e Git tree source lock.
+- [x] Implementar oráculos matemáticos CPU,
+  `CandidateExecutor` mocks e comparador numérico estrito.
+- [x] Executar em Rust o preprocess RGB V0 e o resize
+  nearest da máscara 0/255 com grade **37×37**.
+- [x] Testar adversarialmente hash, labels, máscara errada,
+  crop deslocado, split, NaN, fallback e patches trocados.
+- [x] Validar todos os 200 pares, relatórios JSON por caso
+  em `results/` e CI com **somente metadados agregados**.
+- [x] Preservar paridade V0 independente do harness.
 
-[Detalhamento Fase 2](docs/phase2-test-harness.md) ·
-[Auditoria ORCA](docs/orca-dataset-audit.md).
+[Especificação e comandos](docs/phase2-test-harness.md) ·
+[Auditoria do acervo](docs/orca-dataset-audit.md).
 
 
 ## Fases 3–7 [PLANEJADAS]

@@ -1,152 +1,149 @@
-# Fase 2 — Harness de testes baseado no ORCA efetivamente enviado
+# Fase 2 — Harness de regressão numérica e espacial ORCA
 
-**Estado:** inventário de entrada concluído; implementação
-de comparadores e testes espaciais pendente.
+**Estado:** IMPLEMENTAÇÃO CONCLUÍDA; contratos e execução end-to-end
+validados com os dados existentes. **Nenhum algoritmo novo ou modelo
+clínico foi construído nesta fase.**
 
-[Relatório de auditoria dos 200 pares](orca-dataset-audit.md) ·
-[GitHub Actions: 400 PNGs verificados](https://github.com/jhserodio/exploring-vit-algorithms-improvments/actions/runs/45269827098)
+## Evidências de dados e código
 
-## Base verificada para os testes
+- [Inventário ORCA e cobertura geométrica](orca-dataset-audit.md).
+- [Condições de fonte, interpretação binária e permissões](orca-source-policy.md).
+- [Manifest congelado SHA-256 de 200 pares](../experiments/fixtures/orca-manifest.json).
+- [Contrato JSON Schema](../experiments/schemas/orca-manifest.schema.json).
+- [Lock do acervo por Git tree SHA](../experiments/configs/orca-source-lock.json).
+- [Fixtures matemáticas](../experiments/fixtures/numeric_cases.json).
+- [CI Fase 2](../.github/workflows/phase2-harness.yml);
+  [auditor independente](../.github/workflows/orca-dataset-audit.yml).
+- [Código de leitura/validação](../scripts/phase2_orca.py),
+  [oráculo/comparador](../scripts/phase2_numeric.py),
+  [CLI/reporter](../scripts/phase2_cli.py),
+  [testes negativos](../scripts/test_phase2.py),
+  [geometria Rust](../motor_inferencia/src/orca.rs).
 
-| Campo | Evidência |
-| --- | --- |
-| Fonte | `ORCA_512x512/` no Git, **400 PNGs** |
-| Imagens | **200**, RGB 8-bit 512×512 |
-| Máscaras | **200**, grayscale 8-bit 512×512, pareadas 1:1 |
-| Classes efetivas | **0 e 255**, somente |
-| Splits | Training 100, testing 100 |
-| Identificadores | 101 casos TCGA de filenames (51/50), sem overlap |
-| Testes existentes | Auditor de CRC/PNG, pairing, hashes, classes e splits |
-| Ainda não verificado | Semântica da variante binária, registro após preprocess, escala WSI |
+## 2.0 — Corpus já disponível
 
-O [ORCA original](https://pmc.ncbi.nlm.nih.gov/articles/PMC10406800/)
-é descrito com três classes; a versão do repositório é
-**binária**. O valor 0 não distingue tecido normal de
-fundo. O harness não pode atribuir classe cinza nem gerar
-máscaras. A semântica exata de 255 permanece sujeita à
-checagem de origem, embora os arquivos sejam chamados
-`lesion_annotations`.
+200 imagens RGB 512×512 e 200 máscaras grayscale 512×512
+com pareamento 1:1: 100 em training e 100 em testing.
+IDs TCGA deduzidos de filenames (51/50 casos), sem overlap.
+Os 200 arquivos de máscara contêm **somente 0 e 255**;
+não há uma terceira classe. Nunca inventar máscara, imagem,
+labels tumorais, resolução WSI, magnificação nem µm/px.
 
-## Fluxo de dados e configuração
+Os arquivos originais já estão rastreados no Git público;
+testes não geram novos arquivos de imagem nem republicam
+máscaras ou overlays. A licença para redistribuição e
+semântica clínica da binarização **continuam não
+confirmadas**, conforme política de fontes e Fase 5.
 
-- Usar somente `ORCA_512x512/training/tumor/tma` e
-  `ORCA_512x512/testing/tumor/tma` e seus pares
-  `lesion_annotations/*_mask.png`.
-- `DATA_DIR=./ORCA_512x512` pode montar o dataset
-  read-only em `/data` no serviço Docker; os arquivos
-  já existem e **estão rastreados no Git público**.
-- Não criar imagens artificiais ou novas máscaras.
-  Vetores e matrizes numéricas de testes isolados de
-  operadores podem continuar artificiais.
-- Patches, crops e versões de imagem de teste somente
-  por derivação rastreável de uma imagem original.
-- O auditor deve produzir apenas metadados agregados
-  para CI; relatórios por caso ficam em `results/`
-  (ignorado pelo Git) sem republicar imagens.
+## 2.1 — Manifest e imutabilidade
 
-## Entregas ordenadas
+`experiments/fixtures/orca-manifest.json` tem 200 entradas
+com `case_id`, `core_id`, `split`, caminhos,
+SHA-256 da imagem/máscara, `source_width/height=512`,
+`mask_values=[0,255]`, seed, modelo,
+`dtype/layout`, tolerâncias e revisão de preprocess.
+Campos WSI/µm/px são `null`; não se inferem metadados
+físicos por analogia.
 
-| Ordem | Módulo | Teste de aceite |
-| --- | --- | --- |
-| 2.0 | Inventário/PNG | **Concluído:** 200 pares, formato, hashes, pixels e splits |
-| 2.1 | Manifest + loader | 200 pares indexados; rejeitar mask errada, case conflitante, hash inválido |
-| 2.2 | Oráculo + executor mock | Mesmo tensor/seed; identidade passa, mutação controlada falha |
-| 2.3 | Comparator numérico | Shape/dtype/NaN/`max_abs`/`relative_L2`; ordem CLS+patches |
-| 2.4 | Comparator espacial | Resize/crop máscara coerente, grid 37×37, preservação 0/255 |
-| 2.5 | JSON report + CI | Detectar todos os testes negativos e preservar logs privados |
+O parser valida dados reais **sem editá-los** e rejeita
+par errado, path escape, hash divergente, label inválido,
+imagem com forma incorreta, repetição e vazamento de caso.
+O Git tree SHA fonte está fixado no lock.
 
-### 2.1 Manifest por par
+## 2.2 — Oráculo e comparador numérico
 
-Schema inicialmente exigido: `schema_version`,
-`case_id`, `core_index`, `split`,
-`image_path`, `mask_path`, `image_sha256`,
-`mask_sha256`, `source_width=512`,
-`source_height=512`, `mask_value_set=[0,255]`,
-`label_schema_version`, `preprocessing_revision`.
-Campos WSI `x/y`, nível, magnificação ou
-`micrometers_per_pixel` só podem ser preenchidos
-com metadados originais confirmados.
+As operações matemáticas independentes em Python stdlib
+(GEMM, residual, softmax com máscara, LayerNorm, GELU exata,
+QKV, projeção de patch e atenção) usam fixtures numéricas
+finitas e determinísticas. `ReferenceOracle` produz
+uma saída de operação CPU e `CandidateExecutor` recebe
+um `TensorFrame` imutável. Candidatos de identidade, erro
+numérico e permutação demonstram o fluxo de comparação.
 
-A divisão existente é **fixa**; não randomizar por imagem,
-pois o mesmo caso pode ter dois recortes. O auditor já
-encontrou 101 casos sem overlap entre os splits;
-isso precisa ser preservado pelo loader e pelos testes.
+O comparador valida antes de calcular erros:
+shape, dtype, layout, dispositivo solicitado/efetivo,
+seed, fonte, modelo e ordem de tokens. Para tensores
+válidos, exige simultaneamente:
 
-### 2.2–2.3 Oráculo, mocks e invariantes numéricas
+`max_abs = max_i |candidate_i - reference_i|`
 
-- `ReferenceOracle` fornece baseline matemático em Rust CPU
-  e, opcionalmente, referência Hugging Face V0.
-- `CandidateExecutor` fornece versões `identity` e
-  `mutated` sem implementar otimizações.
-- Conferir mesmo input, seed, backend solicitado/real, shape,
-  dtype, layout e ordem de tokens antes dos erros numéricos.
-- `max_abs = max(abs(candidate-reference))`;
-  `relative_L2 = ||candidate-reference||₂ /
-  max(||reference||₂, 1e-12)`; ambas as tolerâncias
-  precisam ser satisfeitas.
-- Falhar em NaN/Inf, shape/dtype incorreto, troca de
-  tokens, divergência deliberada ou fallback CPU oculto.
+`relative_L2 = ||candidate-reference||₂ / max(||reference||₂, 1e-12)`
 
-### 2.4 Contrato espacial específico do ORCA
+NaN/Inf, shape, backends divergentes, alteração de
+patches ou tolerância excedida produzem falha explícita.
+Não existe fallback silencioso de GPU para CPU.
+O oráculo Rust com checkpoint DINOv2 real **continua no
+workflow V0 separado**, não é representado pelo mock.
 
-A imagem RGB V0 passa por **512→592** (CatmullRom),
-**center crop 518×518** e divisões em **37×37 patches**
-de **14×14**. Repetir exatamente a transformação
-geométrica na máscara, mas usando **nearest-neighbor**,
-para não inventar classes além de 0/255.
+## 2.3 — Máscara e geometria de 37×37
 
-O auditor mediu na imagem original que cerca de
-**8,78% dos pixels 255** ficam fora do centro
-equivalente; **199/200** máscaras têm alguma anotação
-na borda excluída e **59/200** têm mais de 10%
-dos pixels 255 fora dessa região. Não alegar
-conservação de todas as lesões. Calcular:
+`motor_inferencia/src/orca.rs` usa o pré-processamento
+**RGB real do V0**: entrada 512×512, resize para 592×592
+com CatmullRom, crop central 518×518. A máscara
+recebe exatamente a mesma transformação geométrica,
+mas com interpolação **nearest-neighbor**, preservando
+somente 0/255.
 
-1. Coordenadas originais e inversas por pixel/patch;
-2. Cobertura de pixels 255 por patch `[37,37]`;
-3. Fração de 255 preservada e perdida na transformação;
-4. Nenhum token CLS confundido com célula espacial;
-5. Alerta/falha quando máscara é trocada, deslocada,
-   transposta ou reamostrada com novo valor de classe.
+A cobertura da classe de intensidade 255 é computada
+na grade row-major **37×37, patch 14×14**; o token CLS
+não está nesse mapa. Contratos de affine guardam
+origem, crop e volta para coordenadas da imagem 512.
+O harness registra frações preservadas e perdidas
+na máscara **sem alegar segmentação prevista**.
 
-Estas são **verificações de anotação fornecida**,
-não previsões de segmentação ou qualidade clínica.
+O auditor anterior calculou aproximadamente 8,78%
+dos pixels 255 fora do crop equivalente original;
+é uma estimativa geométrica, não a saída de inferência.
+O harness novo também mede cobertura após
+nearest-neighbor, distinta da estimativa original.
 
-### 2.5 Relatório e CI
+## 2.4 — Testes negativos e evidência
 
-Relatório por execução: `schema_version`, `run_id`,
-`case_id`, `core_index`, `split`, hashes de origem,
-`seed`, `preprocessing_revision`, `requested_device`,
-`actual_device`, `shape`, `dtype`, `max_abs`,
-`relative_L2`, `mask_classes`, `crop_coverage`,
-`passed`, `failure_reason` e `git_sha`.
+- **Passa:** 200 pares corretos e mock-identidade.
+- **Falha esperada:** SHA adulterado, máscara do outro
+  core, nome/ID incompatível, duplicata, split vazado,
+  crop deslocado, permutação de patches e valor 127
+  inserido numa máscara 0/255 **apenas em memória**.
+- **Falha esperada:** shape/dtype inválido, NaN,
+  fallback GPU→CPU, valor de candidato fora da
+  tolerância, máscara de softmax inválida.
+- **Verifica:** normalização com logits extremos,
+  softmax de 1.370 tokens com padding, determinismo
+  de seed, saída numérica por operação e grid conservativo.
 
-CI sem GPU: testes numéricos e auditor ORCA.
-Não publicar imagens, máscaras, overlays ou novos
-derivados nos artefatos. A Fase 2 não usa benchmarks
-de tempo como gate; isso será responsabilidade
-da Fase 4.
+Um teste negativo é bem-sucedido **somente quando
+a corrupção é rejeitada**.
 
-## Testes negativos obrigatórios
+## 2.5 — Execução local e CI
 
-- Referência e mock-identidade iguais: **passa**.
-- Perturbação numérica além da tolerância: **falha**.
-- NaN/Inf, shape ou dtype errado: **falha**.
-- Trocar duas células do mapa espacial: **falha**.
-- Associar máscara a outra imagem/caso: **falha**.
-- Usar interpolação da máscara que produza classe
-  diferente de 0/255: **falha**.
-- Aplicar crop/offset divergente entre imagem e máscara:
-  **falha**.
-- Dividir recortes do mesmo caso TCGA entre
-  training/testing: **falha**.
-- Declarar CUDA mas executar CPU: **falha**.
+A partir da raiz do repositório:
 
-## Gate
+```sh
+python3 -m unittest discover -s scripts -p 'test_phase2.py' -v
+python3 scripts/phase2_cli.py math
+python3 scripts/phase2_cli.py mock --output results/phase2/mock.json
+python3 scripts/phase2_cli.py verify \
+  --manifest experiments/fixtures/orca-manifest.json
+python3 scripts/phase2_cli.py report \
+  --manifest experiments/fixtures/orca-manifest.json \
+  --output results/phase2/spatial-summary.json
+cd motor_inferencia && cargo test --locked
+```
 
-O harness aceita os pares ORCA existentes e rejeita
-corrupções deliberadas e mudanças silenciosas de classe,
-forma, split e geometria, produzindo relatório JSON.
-Não implementar um algoritmo de pesquisa, modelo novo,
-segmentador ou treinamento nesta branch.
+`report` percorre **todos os 200 pares** por padrão.
+Os relatórios individuais com case IDs, hash, affine,
+cobertura e métricas ficam em `results/phase2/cases/`,
+ignorados pelo Git. A CI publica apenas
+`spatial-summary.json`; a auditoria anterior também
+publica só métricas agregadas.
 
+A pipeline recomputa o manifest SHA-256 com fonte
+imutável e faz comparação byte a byte com o
+snapshot commitado antes de liberar os testes.
+Paridade numérica de pesos DINOv2 no V0 é
+reproduzível separadamente, sem necessidade
+de baixar checkpoints nos testes da Fase 2.
+
+**Limites:** nenhuma otimização GPU, inferência clínica,
+alteração do dataset, nova máscara ou redistribuição
+é introduzida nesta fase.

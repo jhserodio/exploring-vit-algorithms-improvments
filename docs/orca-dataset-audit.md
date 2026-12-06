@@ -128,3 +128,16 @@ O script grava apenas métricas agregadas em `results/`,
 já ignorado pelo Git. O
 [workflow de auditoria](../.github/workflows/orca-dataset-audit.yml)
 publica somente o relatório JSON, não as imagens.
+
+
+## Atualização da sandbox (2026-12-06)
+
+A Fase 2 passou a fornecer parser read-only,
+[manifest de 200 pares SHA-256](../experiments/fixtures/orca-manifest.json),
+[política de fontes](orca-source-policy.md), registro espacial
+image/mask com nearest-neighbor e grade 37×37,
+[oráculos/negativos](../scripts/test_phase2.py) e
+[workflow](../.github/workflows/phase2-harness.yml).
+As estatísticas anteriores de 8,78% são **estimativas
+geométricas da fonte**, distintas do resultado exato
+de nearest-neighbor que o harness produz.

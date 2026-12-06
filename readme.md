@@ -21,11 +21,12 @@ clínica ou avaliação real de câncer.
   sem GPU e CI CPU. Rust 1.100.0 fixado em `rust-toolchain.toml`,
   imagens e workflows. [CI CPU](https://github.com/jhserodio/exploring-vit-algorithms-improvments/actions/runs/45262400561), [CUDA-source](https://github.com/jhserodio/exploring-vit-algorithms-improvments/actions/runs/45262400586);
   preflight e Compose documentados em [PHASE1.md](PHASE1.md).
-- **Fase 2: corpus auditado, harness ainda pendente.** Temos **200
-  imagens RGB 512×512 e 200 máscaras binárias 0/255**, em 100
-  pares training e 100 testing; 101 IDs TCGA sem overlap.
-  [Auditoria completa](docs/orca-dataset-audit.md) e
-  [harness](docs/phase2-test-harness.md).
+- **Fase 2: harness de testes concluído.** Manifest SHA-256 congelado
+  dos **200 pares ORCA**, comparadores matemáticos e espaciais,
+  oráculos e mocks, registros de cobertura 37×37 e regressões
+  negativas em CI. [Fase 2](docs/phase2-test-harness.md),
+  [manifest](experiments/fixtures/orca-manifest.json),
+  [proveniência](docs/orca-source-policy.md).
 
 `source-ready` e `sandbox-config-ready` não significam que
 a RTX 5070 Ti já executou os kernels. O estado `gpu-verified`
@@ -57,6 +58,26 @@ docker compose --profile gpu run --build --rm vit-gpu
 
 Use diretórios de pesquisa dedicados; volumes `:z` podem alterar
 labels SELinux no Fedora, inclusive quando montados como read-only.
+
+## Testes da Fase 2 (sem GPU, sem alterar imagens)
+
+```sh
+python3 -m unittest discover -s scripts -p 'test_phase2.py' -v
+python3 scripts/phase2_cli.py math
+python3 scripts/phase2_cli.py mock --output results/phase2/mock.json
+python3 scripts/phase2_cli.py verify \
+  --manifest experiments/fixtures/orca-manifest.json
+python3 scripts/phase2_cli.py report \
+  --manifest experiments/fixtures/orca-manifest.json \
+  --output results/phase2/spatial-summary.json
+```
+
+A última operação audita os **200 pares**. Os relatórios por caso
+ficam em `results/`, ignorados pelo Git. **Os únicos labels
+verificados nos arquivos são 0 e 255**; o sentido clínico da
+variante binária e licença de redistribuição ainda precisam
+de documentação externa, acompanhada na Fase 5.
+
 
 ## GPU local: instrumentação, não algoritmo de pesquisa
 

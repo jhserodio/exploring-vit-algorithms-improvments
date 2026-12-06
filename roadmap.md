@@ -95,90 +95,95 @@ continua pendente como validação de hardware do futuro executor, não como
 prova falsa de execução atual.** Cheque a execução em
 [docs/phase1-design.md](docs/phase1-design.md).
 
-## Fase 2 — Harness sobre o acervo ORCA 512×512 [PRÓXIMA]
+## Fase 2 — Harness sobre o acervo ORCA 512×512 [CONCLUÍDA]
 
-**Objetivo:** preparar testes e comparadores para receber futuramente
-um algoritmo, usando exclusivamente as imagens e máscaras existentes,
-sem implementar melhorias, novos modelos ou treinamento. O corpus real
-de entrada já está inventariado em
-[docs/orca-dataset-audit.md](docs/orca-dataset-audit.md), com
-[CI de auditoria dos 400 PNGs](https://github.com/jhserodio/exploring-vit-algorithms-improvments/actions/runs/45269827098).
-Especificação detalhada: [Fase 2](docs/phase2-test-harness.md).
+**Escopo concluído:** a branch contém um harness reprodutível que compara
+operações matemáticas e detecta regressões espaciais sobre **200 pares
+RGB/máscara ORCA existentes**, com entrada imutável e 0/255 como
+**classes binárias técnicas**, sem afirmar semântica médica independente.
+Nenhum algoritmo novo, modelo treinado ou máscara gerada.
+[Especificação/aceite](docs/phase2-test-harness.md) ·
+[proveniência e direitos](docs/orca-source-policy.md).
 
-### 2.0 — Inventário de dados [AUDITADO]
+### 2.0 — Inventário, origem e snapshot [CONCLUÍDA]
 
-- [x] Localizar os **200 pares** RGB/`_mask.png` em
-  `ORCA_512x512/{training,testing}`, 100 pares em cada split.
-- [x] Confirmar em CI: **400 PNGs válidos**, RGB8 e grayscale8
-  de 512×512, com hashes, pareamento completo e nenhum conteúdo duplicado.
-- [x] Identificar **101 IDs de caso TCGA** pelos filenames,
-  51 training/50 testing, **sem overlap de IDs entre splits**.
-- [x] Verificar diretamente todos os pixels: **200 máscaras binárias
-  com intensidades 0 e 255**, diferentemente do ORCA original
-  descrito na literatura com três classes.
-- [x] Quantificar o risco do crop do pré-processamento V0:
-  **8,78% dos pixels 255 fora do crop central equivalente**,
-  59/200 máscaras com perda estimada superior a 10%.
-- [ ] Documentar a procedência da variante binária, significado
-  validado de 0/255, atribuição, condições de uso e redistribuição.
-- [ ] Congelar um manifest local de todos os pares com hash SHA-256,
-  caso TCGA, core, split e versão de pré-processamento.
+- [x] Registrar os **200 pares** originais (100 training, 100 testing)
+  RGB8/máscara grayscale8 de 512×512, sem arquivos órfãos/duplicados.
+- [x] Auditar todos os 400 PNGs, CRC, hashes, 101 prefixos de
+  casos TCGA, **sem interseção entre os splits**.
+- [x] Verificar a presença apenas de intensidades de máscara **0/255**,
+  não das três classes descritas para o ORCA original.
+- [x] Medir baseline geométrico de risco do crop V0:
+  aproximadamente **8,78% dos pixels 255** fora do crop;
+  59/200 máscaras perdem mais de 10% nessa aproximação.
+- [x] Documentar fontes originais, citação, restrição educacional e
+  o **status não confirmado** da origem da variante binária,
+  mapeamento clínico e licença de redistribuição; ver
+  [política de fontes](docs/orca-source-policy.md).
+  **A confirmação externa permanece uma pendência da Fase 5**.
+- [x] Congelar **manifest de 200 pares com SHA-256 por imagem e máscara**,
+  split, caso/core, labels e preprocess, em
+  [`experiments/fixtures/orca-manifest.json`](experiments/fixtures/orca-manifest.json);
+  proteger bytes do acervo via Git tree SHA em
+  [`orca-source-lock.json`](experiments/configs/orca-source-lock.json).
 
-### 2.A — Manifest e catálogo de testes
+### 2.A — Manifest, parsing e catálogo [CONCLUÍDA]
 
-- [ ] Schema JSON versionado para `case_id`, `core_id`, `split`,
-  `image_path`, `mask_path`, `image_sha256`, `mask_sha256`,
-  `mask_values=[0,255]`, shape 512×512, seed, dtype/layout,
-  modelo, backend, tolerâncias e origem da anotação.
-- [ ] Parser read-only de imagens e máscaras, contrato de
-  pareamento e verificação de imagem/máscara trocadas ou ausentes.
-- [ ] Fixtures **numéricas** para GEMM, residual, softmax,
-  LayerNorm, GELU, QKV e atenção; testes NaN/Inf, shapes e padding.
-- [ ] Preservar os splits já enviados e bloquear mistura de cores
-  do mesmo caso TCGA entre treino e teste.
+- [x] Schema JSON versionado dos 200 pares
+  ([`orca-manifest.schema.json`](experiments/schemas/orca-manifest.schema.json)),
+  com hashes, IDs, shape, dtype/layout, seed, device, tolerâncias e
+  semântica de anotação **não presumida**.
+- [x] Parser **read-only** com verificação de hash SHA-256,
+  formato PNG, classe, dimensão, nome/imagem/máscara e path traversal.
+- [x] Catálogo de fixtures numéricas: GEMM, residual, softmax,
+  LayerNorm, GELU, QKV, atenção mascarada e projeção de patch,
+  incluindo logits extremos e tokens de largura 1.370.
+- [x] Validar que cores de um mesmo caso TCGA não atravessam os
+  splits originais, com testes negativos de metadados e IDs.
 
-### 2.B — Oráculo e comparador numérico
+### 2.B — Oráculos, candidatos mock e comparação [CONCLUÍDA]
 
-- [ ] `ReferenceOracle` CPU (V0 e operações isoladas) e
-  `CandidateExecutor` mock, sem implementar um novo algoritmo.
-- [ ] Comparar shape, dtype, finitude, `max_abs`,
-  `relative_L2`, layout e ordens de CLS/patches; registrar seed e versão.
-- [ ] Testes negativos: valor perturbado, token permutado, NaN,
-  divergência além da tolerância e fallback GPU→CPU falso.
+- [x] Oráculo **matemático independente CPU** por operação e
+  interface de candidato mock; o baseline completo **Rust V0
+  com checkpoint original** permanece validado na CI separada.
+- [x] Verificar shape, dtype, layout, finitude, seed, identidade de
+  entrada/modelo, backend realmente executado, `max_abs`,
+  `relative_L2` e ordem de patches/CLS.
+- [x] Rejeitar explicitamente valores alterados, tokens permutados,
+  NaN/Inf, incompatibilidades de shape e fallback GPU→CPU.
 
-### 2.C — Máscaras ORCA e registro espacial
+### 2.C — Registro espacial real ORCA [CONCLUÍDA]
 
-- [ ] Aplicar o perfil V0 **512→592→center crop 518**
-  à imagem e à máscara pareada, com CatmullRom para RGB
-  e **nearest-neighbor na máscara**, preservando 0/255.
-- [ ] Projetar a máscara transformada à grade **37×37**
-  de patches 14×14, computando fração de pixels 255 por patch
-  sem tratar CLS como patch e **sem inventar rótulos clínicos**.
-- [ ] Medir, reportar e testar **cobertura de anotação preservada
-  e perdida** em crop/resize; usar 8,78% como baseline
-  geométrico aproximado, não limite de aceite clínico.
-- [ ] Detectar trocas de pares, máscara deslocada, nova classe
-  de pixel por interpolação incorreta, grade transposta e
-  contaminação entre IDs de caso.
-- [ ] Limitar coordenadas à imagem TMA 512×512, marcando
-  WSI x/y, nível e µm/px como desconhecidos até confirmação.
+- [x] Reutilizar o pré-processador Rust V0 para RGB
+  **512→592 (CatmullRom)→crop 518** e aplicar a mesma geometria
+  à máscara com **nearest-neighbor**, preservando 0/255.
+- [x] Gerar **somente métricas** sobre máscara derivada em memória:
+  grid `37×37` com patch 14, fração 255 por patch, CLS excluído.
+- [x] Medir cobertura preservada/perdida após o crop real,
+  mantendo o 8,78% como estimativa da origem, **não** limite clínico.
+- [x] Detectar par trocado, crop deslocado, nova classe indevida,
+  grade transposta, troca de patches e conflito de split/identidade.
+- [x] Restringir coordenadas à imagem TMA 512×512; WSI x/y,
+  escala e µm/px permanecem `null` sem metadados confiáveis.
 
-### 2.D — CI e resultados do harness
+### 2.D — CI, relatórios e regressões [CONCLUÍDA]
 
-- [x] Workflow independente de auditoria dos 400 PNGs
-  com relatório agregado e **sem publicar imagens**
-  ([evidência](https://github.com/jhserodio/exploring-vit-algorithms-improvments/actions/runs/45269827098)).
-- [ ] Suíte CPU de contratos e corrupção controlada de
-  dados/máscaras existentes, sem dependência de GPU nem pesos.
-- [ ] Reporter JSON por caso com hashes, classes 0/255,
-  matriz de transformação, cobertura e motivo de falha.
-- [ ] Manter comparações pesadas do checkpoint V0 em CI separada.
+- [x] Manter o workflow original de auditoria dos 400 PNGs
+  publicando **somente JSON agregado**, nunca novas imagens.
+- [x] Integrar suíte CPU de fixtures e **testes positivos/negativos**
+  e execução de cobertura de **todos os 200 pares ORCA**.
+- [x] Gerar relatórios JSON por caso em `results/` (ignorado pelo Git)
+  com SHA-256, classes 0/255, affine, cobertura e motivo de falha;
+  publicar na CI apenas resumo agregado.
+- [x] Preservar a paridade pesada V0 do checkpoint oficial em
+  workflow separado; nenhuma inferência clínica/GPU é alegada.
 
-**Gate da Fase 2:** imagem e máscara pareadas do ORCA passam;
-máscara errada, geometria deslocada, classe inválida, split
-incompatível e valor numérico corrompido **falham**.
-O resultado é uma infraestrutura de testes, não um algoritmo de
-segmentação nem validação diagnóstica.
+**Gate de aceite:** oráculo e mock-identidade passam; valores
+corrompidos, máscara errada, split incompatível, crop divergente,
+classe inválida e ordem espacial alterada são detectados.
+O resultado é **instrumentação de testes**, não um segmentador ou
+diagnóstico de OSCC. Direitos do dataset e semântica clínica ainda
+não confirmados são declarados e acompanhados na Fase 5.
 
 
 ## Fase 3 — Adaptadores e injeção experimental [PLANEJADA]
