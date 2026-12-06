@@ -334,20 +334,42 @@ identificados via manifest/locks, sem gerar ou redistribuir imagens;
 a execução física na RTX 5070 Ti e o digest de pesos reais não são
 afirmados. Implementação científica permanece para branches futuras.
 
-## Fase 7 — Prontidão da sandbox [PLANEJADA]
+## Fase 7 — Prontidão da sandbox [CONCLUÍDA COMO INFRAESTRUTURA]
 
-- [ ] `make preflight`, `make test`, `make smoke-gpu`,
-  `make bench` com documentação de exigências.
-- [ ] Runbook Fedora/RTX 5070 Ti com diagnóstico de driver/container toolkit
-  e scripts para coletar evidência de execução GPU local.
-- [ ] Pipeline end-to-end com plugin algorítmico de exemplo que não modifica
-  resultados e outro deliberadamente incorreto.
-- [ ] CI CPU completa e CI de compilação GPU, documentação de mocks e falhas.
-- [ ] Checklist de isolamento de branches, dados e artefatos: cada nova
-  hipótese experimental começa com configuração, baseline, testes e métricas.
+**Objetivo:** integrar o ambiente, os operadores mock e os gates das fases
+anteriores em um fluxo de entrada para **futuras branches científicas**,
+sem desenvolver algoritmos de pesquisa nesta branch.
+[Runbook, comandos e checklist](docs/phase7-readiness.md).
 
-**Gate:** um novo experimento consegue conectar um algoritmo futuro ao
-harness e obter erros, métricas e benchmark sem reconfigurar o ambiente.
+- [x] `make preflight`, `make test`, `make smoke-gpu` e
+  `make bench`, documentando prerequisitos e a diferença entre
+  execução CPU, compilação CUDA e execução real no host NVIDIA.
+- [x] Runbook Fedora/RTX 5070 Ti: driver, compute capability sm_120,
+  Docker/NVIDIA Container Toolkit, SELinux e captura **local** dos
+  logs CUDA dos probes, eventos e tempos H2D/kernel/D2H,
+  sem simular GPU nem exportar dados privados.
+- [x] Pipeline end-to-end `scripts/phase7_pipeline.py`:
+  baseline GEMM numérico, plugin `mock_identity` aprovado,
+  `mock_corrupt_first` rejeitado, benchmark real de
+  instrumentação CPU e dois registros imutáveis com comparação
+  de identidade/corretude SHA-256. **O tempo medido é do
+  checksum/sleep smoke, não do GEMM nem de DINOv2.**
+- [x] CI CPU completa (88 testes Python incluindo Fase 7,
+  Rust CPU, Rustfmt, Clippy, preflight, Compose, benchmark)
+  e CI de **compilação** CUDA 13.3; ambos os jobs aprovados
+  na [execução de aceite](https://github.com/jhserodio/exploring-vit-algorithms-improvments/actions/runs/47696183595).
+- [x] Checklist para branch científica: hipótese, modelos/fixtures
+  e pesos pinados, isolamento ORCA, baseline e oracle, tests,
+  métricas A/B comparáveis, registros de exclusões/OOM,
+  sem inferência clínica presumida.
+
+**Gate:** o CI passou com ambos os plugins mock, prova negativa e
+integração até relatório/registry sem reconfiguração do host.
+A sandbox está **experiment-ready como infraestrutura**.
+O kernel CUDA foi compilado em CI **sem GPU real** e o smoke na
+RTX 5070 Ti continua pendente como validação operacional local.
+O projeto não afirma ganhos de algoritmo, qualidade clínica ou
+forward DINOv2 completo em CUDA.
 
 ## Evidências e estados
 
