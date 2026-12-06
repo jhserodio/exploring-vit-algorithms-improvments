@@ -1,10 +1,10 @@
 # Plano de refatoração da sandbox — Fases 3–7
 
-> **Natureza:** especificação de trabalho, não implementação concluída. A branch
-> `feat/updating-roadmap` altera documentação, gates e verificações do roadmap.
-> Os novos trabalhos de execução/modelos/performance **continuam abertos**.
+> **Natureza:** especificação de trabalho, não implementação concluída.
+> Esta revisão integra o roadmap atual; os trabalhos de execução,
+> modelos e performance **continuam abertos**.
 >
-> **Base imutável:** V0, Fase 1 e Fase 2 de `feat/testing-background`,
+> **Base imutável:** V0, Fase 1 e Fase 2 já concluídas,
 > com os 200 pares RGB/máscara ORCA, proveniência técnica binária 0/255,
 > e a implementação FP32 CPU DINOv2 Base validada contra Hugging Face.
 
