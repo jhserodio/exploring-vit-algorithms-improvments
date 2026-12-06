@@ -1,0 +1,106 @@
+name: Roadmap refactor review - baseline contracts and tests
+
+on:
+  push:
+    branches:
+      - feat/updating-roadmap
+  pull_request:
+    branches:
+      - feat/testing-background
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  baseline-and-roadmap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.100.0"
+          components: clippy, rustfmt
+      - name: Install pinned Phase 5 schema validator
+        run: python -m pip install jsonschema==4.23.0
+      - name: Guard unchanged source/contract roadmap and all open revision gates
+        run: |
+          python -m py_compile scripts/test_roadmap_review.py
+          python -m unittest discover -s scripts -p 'test_roadmap_review.py' -v
+      - name: Phase 1 offline preflight
+        run: make preflight
+      - name: Full Python/Rust tests, formatting and Clippy
+        run: make test
+      - name: Phase 2 ORCA source lock and 200 pair identity
+        run: |
+          python scripts/phase2_cli.py math
+          python scripts/phase2_cli.py manifest --output results/phase2/orca-manifest.json
+          cmp -s results/phase2/orca-manifest.json experiments/fixtures/orca-manifest.json
+          python scripts/phase2_cli.py verify --manifest experiments/fixtures/orca-manifest.json
+          python scripts/phase2_cli.py report --manifest experiments/fixtures/orca-manifest.json --output results/phase2/spatial-summary.json
+      - name: Phase 5 provenance audit (aggregate output only)
+        run: |
+          python scripts/phase5_provenance.py \
+            --dataset ORCA_512x512 \
+            --manifest experiments/fixtures/orca-manifest.json \
+            --policy experiments/configs/orca-provenance-policy.json \
+            --lock experiments/configs/orca-source-lock.json \
+            --summary results/phase5/summary.json \
+            --lineage results/phase5/lineage.json
+      - name: Phase 4/6/7 existing CPU instrument and registry pipeline
+        run: make bench
+      - name: Confirm no scientific/GPU claims in artifact
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path("results/phase7/summary.json").read_text())
+          assert d["status"]=="passed"
+          assert d["identity_plugin_passed"] and d["corrupt_plugin_rejected"]
+          assert d["registry_comparison"]=="passed"
+          assert d["backend"]=="cpu" and d["gpu_runtime_verified"] is False
+          assert d["new_images_or_masks_created"] is False
+          assert d["clinical_validated"] is False
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: updating-roadmap-aggregate-validation
+          path: |
+            results/phase2/spatial-summary.json
+            results/phase5/summary.json
+            results/phase7/summary.json
+          retention-days: 14
+          if-no-files-found: error
+
+  cuda-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    container:
+      image: nvidia/cuda:13.3.0-devel-ubuntu24.04
+    env:
+      CUDA_TOOLKIT_PATH: /usr/local/cuda
+      CUDA_HOME: /usr/local/cuda
+      HOME: /root
+      CARGO_HOME: /root/.cargo
+      RUSTUP_HOME: /root/.rustup
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install source compilation dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates curl build-essential pkg-config libssl-dev \
+            clang libclang-dev git
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.100.0"
+          components: clippy, rustfmt
+      - name: Verify CUDA Rust source compiles, without GPU runtime claim
+        run: |
+          nvcc --version
+          cargo fmt --manifest-path cuda-kernels/Cargo.toml -- --check
+          cargo check --manifest-path cuda-kernels/Cargo.toml --locked --all-targets

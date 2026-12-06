@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "dataset_id": "ORCA_512x512",
+  "git_tree_sha": "65d8ee096e3bfc1cd576725e9297e9a727fff631",
+  "pair_count": 200,
+  "train_pairs": 100,
+  "test_pairs": 100,
+  "case_identifiers": 101,
+  "mask_value_set": [
+    0,
+    255
+  ],
+  "preprocessing_revision": "dinov2-v0-592-518-catmullrom-mask-nearest-v1",
+  "class_interpretation": "binary mask values verified; binary-to-clinical mapping not independently verified",
+  "redistribution": "not_independently_authorized",
+  "original_source": "https://sites.google.com/unibas.it/orca/home",
+  "original_download_terms": "educational purpose, no warranty, citation required; no explicit redistribution license located",
+  "reference": "Martino et al., Deep Learning-based Pixel-wise Lesion Segmentation on Oral Squamous Cell Carcinoma Images, Applied Sciences 10(22):8285 (2020), DOI 10.3390/app10228285",
+  "note": "Source tree OID pins all original dataset file bytes; content SHA256 per image/mask is recorded by the generated versioned manifest. Do not rewrite originals."
+}

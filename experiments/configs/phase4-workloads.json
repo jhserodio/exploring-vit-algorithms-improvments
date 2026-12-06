@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "purpose": "Infrastructure-only benchmark profiles: not model throughput evidence",
+  "allowed_cpu_workers": [
+    1,
+    2,
+    4,
+    6,
+    8
+  ],
+  "allowed_dtypes": [
+    "f32"
+  ],
+  "allowed_batch_sizes": [
+    1,
+    2,
+    4
+  ],
+  "allowed_token_counts": [
+    5,
+    7,
+    1370
+  ],
+  "allowed_tile_sizes": [
+    28,
+    32,
+    518
+  ],
+  "profiles": [
+    {
+      "id": "ci-cpu-mock",
+      "backend": "cpu",
+      "workload": "checksum_sleep_fixture",
+      "batch": 1,
+      "dtype": "f32",
+      "tokens": 5,
+      "tile_size": 28,
+      "cpu_workers": 1,
+      "seed": 20261206,
+      "warmup": 3,
+      "repetitions": 9,
+      "bootstrap_samples": 500,
+      "baseline_sleep_ms": 7,
+      "candidate_sleep_ms": 3,
+      "gpu_sync_required": false,
+      "include_transfers": false
+    },
+    {
+      "id": "cpu-operator-smoke",
+      "backend": "cpu",
+      "workload": "checksum_sleep_fixture",
+      "batch": 2,
+      "dtype": "f32",
+      "tokens": 1370,
+      "tile_size": 518,
+      "cpu_workers": 4,
+      "seed": 20261206,
+      "warmup": 5,
+      "repetitions": 15,
+      "bootstrap_samples": 1000,
+      "baseline_sleep_ms": 4,
+      "candidate_sleep_ms": 4,
+      "gpu_sync_required": false,
+      "include_transfers": false
+    },
+    {
+      "id": "local-cuda-transfer-smoke",
+      "backend": "cuda",
+      "workload": "cuda_add_copy_probe",
+      "batch": 1,
+      "dtype": "f32",
+      "tokens": 1370,
+      "tile_size": 518,
+      "cpu_workers": 1,
+      "seed": 20261206,
+      "warmup": 5,
+      "repetitions": 15,
+      "bootstrap_samples": 1000,
+      "baseline_sleep_ms": null,
+      "candidate_sleep_ms": null,
+      "gpu_sync_required": true,
+      "include_transfers": true
+    }
+  ],
+  "notes": {
+    "cpu": "Wall-clock sleep/checksum mock checks measurement system, never evidence of algorithmic speedup.",
+    "cuda": "Optional owner-workstation CUDA runtime only; torch CUDA events instrument transfer and elementary GPU add, not DINOv2 inference."
+  }
+}

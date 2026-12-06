@@ -1,0 +1,4 @@
+[toolchain]
+channel = "1.100.0"
+profile = "minimal"
+# Install formatter/linter only in the dedicated CPU workflow.

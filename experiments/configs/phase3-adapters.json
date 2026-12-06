@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "contract": "mock_model_adapters_v1",
+  "models": [
+    {
+      "id": "facebook/dinov2-base",
+      "kind": "real_reference_existing",
+      "checkpoint_id": "facebook/dinov2-base@f9e44c814b77203eaa57a6bdbbd535f21ede1415",
+      "profile_id": "dinov2-v0-592-518-catmullrom-mask-nearest-v1",
+      "patch_size": 14,
+      "grid": [
+        37,
+        37
+      ],
+      "hidden_dim": 768,
+      "cls": true,
+      "register_tokens": 0,
+      "token_order": "cls_registers_patches",
+      "dtype": "f32",
+      "layout": "row-major",
+      "devices": [
+        "cpu"
+      ],
+      "requires_weights": true
+    },
+    {
+      "id": "mock-vit-p14-cls-v1",
+      "kind": "mock",
+      "checkpoint_id": "mock-checkpoint-none:p14-v1",
+      "profile_id": "mock-preprocess-p14-v1",
+      "patch_size": 14,
+      "grid": [
+        2,
+        2
+      ],
+      "hidden_dim": 3,
+      "cls": true,
+      "register_tokens": 0,
+      "token_order": "cls_registers_patches",
+      "dtype": "f32",
+      "layout": "row-major",
+      "devices": [
+        "cpu"
+      ],
+      "requires_weights": false
+    },
+    {
+      "id": "mock-vit-p16-registers-v1",
+      "kind": "mock",
+      "checkpoint_id": "mock-checkpoint-none:p16-v1",
+      "profile_id": "mock-preprocess-p16-v1",
+      "patch_size": 16,
+      "grid": [
+        2,
+        2
+      ],
+      "hidden_dim": 3,
+      "cls": true,
+      "register_tokens": 2,
+      "token_order": "cls_registers_patches",
+      "dtype": "f32",
+      "layout": "row-major",
+      "devices": [
+        "cpu"
+      ],
+      "requires_weights": false
+    }
+  ],
+  "ablation_profiles": [
+    {
+      "id": "phase3-all-baseline-v1",
+      "slots": [
+        {
+          "operator": "residual",
+          "implementation": "baseline",
+          "revision": "operation-cpu-baseline-v1"
+        },
+        {
+          "operator": "gemm",
+          "implementation": "baseline",
+          "revision": "operation-cpu-baseline-v1"
+        },
+        {
+          "operator": "softmax",
+          "implementation": "baseline",
+          "revision": "operation-cpu-baseline-v1"
+        },
+        {
+          "operator": "layernorm",
+          "implementation": "baseline",
+          "revision": "operation-cpu-baseline-v1"
+        },
+        {
+          "operator": "gelu",
+          "implementation": "baseline",
+          "revision": "operation-cpu-baseline-v1"
+        }
+      ]
+    },
+    {
+      "id": "phase3-identity-v1",
+      "slots": [
+        {
+          "operator": "gemm",
+          "implementation": "mock_identity",
+          "revision": "mock-candidate-identity-v1"
+        },
+        {
+          "operator": "residual",
+          "implementation": "mock_identity",
+          "revision": "mock-candidate-identity-v1"
+        }
+      ]
+    },
+    {
+      "id": "phase3-corrupt-v1",
+      "slots": [
+        {
+          "operator": "gemm",
+          "implementation": "mock_corrupt_first",
+          "revision": "mock-candidate-corrupt-first-v1"
+        }
+      ]
+    }
+  ]
+}

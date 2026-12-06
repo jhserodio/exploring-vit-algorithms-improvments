@@ -1,0 +1,277 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "case_id": "gemm-fractional-v1",
+      "operation": "gemm",
+      "args": {
+        "a": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "b": [
+          [
+            2,
+            0
+          ],
+          [
+            -1,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "case_id": "residual-signed-v1",
+      "operation": "residual",
+      "args": {
+        "a": [
+          1.5,
+          -2,
+          0
+        ],
+        "b": [
+          -0.5,
+          2.5,
+          -1
+        ]
+      },
+      "expected": [
+        1,
+        0.5,
+        -1
+      ]
+    },
+    {
+      "case_id": "softmax-uniform-v1",
+      "operation": "softmax",
+      "args": {
+        "x": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    {
+      "case_id": "softmax-large-v1",
+      "operation": "softmax",
+      "args": {
+        "x": [
+          10000,
+          9999
+        ]
+      },
+      "expected": [
+        0.7310585786300049,
+        0.2689414213699951
+      ]
+    },
+    {
+      "case_id": "softmax-masked-v1",
+      "operation": "softmax",
+      "args": {
+        "x": [
+          1000,
+          999,
+          -1000
+        ],
+        "mask": [
+          true,
+          false,
+          true
+        ]
+      },
+      "expected": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "case_id": "layernorm-constant-v1",
+      "operation": "layernorm",
+      "args": {
+        "x": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "gamma": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "beta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "eps": 0.000001
+      },
+      "expected": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "case_id": "gelu-exact-erf-v1",
+      "operation": "gelu",
+      "args": {
+        "x": [
+          0,
+          1,
+          -1
+        ]
+      },
+      "expected": [
+        0,
+        0.8413447460685429,
+        -0.15865525393145707
+      ]
+    },
+    {
+      "case_id": "qkv-projection-v1",
+      "operation": "qkv",
+      "args": {
+        "a": [
+          [
+            1,
+            2
+          ]
+        ],
+        "b": [
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        [
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "case_id": "patch-projection-v1",
+      "operation": "patch_projection",
+      "args": {
+        "a": [
+          [
+            2,
+            -1
+          ]
+        ],
+        "b": [
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        [
+          3,
+          -3
+        ]
+      ]
+    },
+    {
+      "case_id": "attention-masked-v1",
+      "operation": "attention",
+      "args": {
+        "q": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "k": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "v": [
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "mask": [
+          [
+            true,
+            false
+          ],
+          [
+            false,
+            true
+          ]
+        ]
+      },
+      "expected": [
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ]
+    }
+  ]
+}

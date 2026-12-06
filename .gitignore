@@ -1,0 +1,15 @@
+# Weights, private datasets and research outputs must stay outside Git.
+/models/
+/data/
+/results/
+/target/
+**/target/
+.env
+.venv/
+__pycache__/
+*.pyc
+*.safetensors
+*.pt
+*.pth
+*.f32le
+*.parity.json

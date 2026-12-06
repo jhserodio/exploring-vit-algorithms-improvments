@@ -1,0 +1,73 @@
+name: Phase 5 ORCA provenance and metadata integrity
+on:
+  push:
+    branches:
+      - feat/testing-background
+    paths:
+      - "scripts/phase5_*.py"
+      - "scripts/test_phase5.py"
+      - "experiments/configs/orca-provenance-policy.json"
+      - "experiments/configs/orca-source-lock.json"
+      - "experiments/fixtures/orca-manifest.json"
+      - "experiments/schemas/orca-lineage.schema.json"
+      - "experiments/schemas/phase5-*.json"
+      - "ORCA_512x512/**"
+      - ".github/workflows/phase5-provenance.yml"
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  provenance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned JSON Schema validator (CI-only dependency)
+        run: python -m pip install jsonschema==4.23.0
+      - name: Check Python modules and versioned JSON schemas
+        run: |
+          python -m py_compile scripts/phase5_provenance.py scripts/phase5_metrics.py scripts/test_phase5.py
+          python -m json.tool experiments/configs/orca-provenance-policy.json > /dev/null
+          python -m json.tool experiments/schemas/orca-lineage.schema.json > /dev/null
+          python -m json.tool experiments/schemas/phase5-technical-metric.schema.json > /dev/null
+          python -m json.tool experiments/schemas/phase5-summary.schema.json > /dev/null
+      - name: Test case/slide split, derived lineage, rights and physical metadata guards
+        run: python -m unittest discover -s scripts -p 'test_phase5.py' -v
+      - name: Audit all 200 source image-mask pairs and derive numeric coverage only
+        run: |
+          python scripts/phase5_provenance.py \
+            --dataset ORCA_512x512 \
+            --manifest experiments/fixtures/orca-manifest.json \
+            --policy experiments/configs/orca-provenance-policy.json \
+            --lock experiments/configs/orca-source-lock.json \
+            --summary results/phase5/summary.json \
+            --lineage results/phase5/lineage.json
+      - name: Validate published aggregate and prevent patient-level artifacts
+        run: |
+          python - <<'PY'
+          import json,pathlib,re
+          from jsonschema import Draft202012Validator
+          result=pathlib.Path("results/phase5/summary.json")
+          summary=json.loads(result.read_text())
+          schema=json.loads(pathlib.Path("experiments/schemas/phase5-summary.schema.json").read_text())
+          Draft202012Validator(schema).validate(summary)
+          assert summary["original_pairs"]==200 and summary["derivative_records"]==200
+          assert summary["cross_split_case_leaks"]==0 and summary["cross_split_slide_leaks"]==0
+          assert summary["redistribution_rights_verified"] is False
+          assert summary["clinical_binary_mapping_verified"] is False
+          assert summary["new_images_or_masks_created"] is False
+          assert not re.search(r"TCGA-[A-Z0-9]{2}-[A-Z0-9]{4}", result.read_text())
+          assert not re.search(r"\.(png|jpg|tif)", result.read_text(), re.IGNORECASE)
+          print("Aggregate provenance safe to publish: 200 originals + 200 derived numeric records")
+          PY
+      - name: Publish aggregate source-integrity metrics only
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5-orca-aggregate-provenance
+          path: results/phase5/summary.json
+          retention-days: 30
+          if-no-files-found: error

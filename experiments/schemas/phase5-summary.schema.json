@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ORCA Phase 5 safe aggregate provenance audit report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "dataset_id",
+    "validation",
+    "audit_scope",
+    "source_tree_sha",
+    "locked_manifest_sha256",
+    "policy_sha256",
+    "original_pairs",
+    "derivative_records",
+    "tcga_case_groups",
+    "slide_groups",
+    "cross_split_case_leaks",
+    "cross_split_slide_leaks",
+    "exact_duplicate_rgb_files",
+    "exact_duplicate_mask_files",
+    "cross_split_declared_derivative_leaks",
+    "source_image_files_verified",
+    "source_annotation_files_verified",
+    "actual_mask_values",
+    "original_paper_has_three_classes",
+    "clinical_binary_mapping_verified",
+    "wsi_physical_coordinates_verified",
+    "redistribution_rights_verified",
+    "new_images_or_masks_created",
+    "allow_new_redistribution",
+    "ci_artifact_contains_case_ids",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "dataset_id": {
+      "const": "ORCA_512x512"
+    },
+    "validation": {
+      "const": "passed"
+    },
+    "audit_scope": {
+      "const": "provenance_integrity_not_clinical_evaluation"
+    },
+    "source_tree_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "locked_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "policy_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "original_pairs": {
+      "const": 200
+    },
+    "derivative_records": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tcga_case_groups": {
+      "const": 101
+    },
+    "slide_groups": {
+      "const": 101
+    },
+    "cross_split_case_leaks": {
+      "const": 0
+    },
+    "cross_split_slide_leaks": {
+      "const": 0
+    },
+    "exact_duplicate_rgb_files": {
+      "const": 0
+    },
+    "exact_duplicate_mask_files": {
+      "const": 0
+    },
+    "cross_split_declared_derivative_leaks": {
+      "const": 0
+    },
+    "source_image_files_verified": {
+      "const": 200
+    },
+    "source_annotation_files_verified": {
+      "const": 200
+    },
+    "actual_mask_values": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": 0
+        },
+        {
+          "const": 255
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "original_paper_has_three_classes": {
+      "const": true
+    },
+    "clinical_binary_mapping_verified": {
+      "const": false
+    },
+    "wsi_physical_coordinates_verified": {
+      "const": false
+    },
+    "redistribution_rights_verified": {
+      "const": false
+    },
+    "new_images_or_masks_created": {
+      "const": false
+    },
+    "allow_new_redistribution": {
+      "const": false
+    },
+    "ci_artifact_contains_case_ids": {
+      "const": false
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

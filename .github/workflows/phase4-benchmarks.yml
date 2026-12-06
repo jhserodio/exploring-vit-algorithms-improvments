@@ -1,0 +1,44 @@
+name: Phase 4 CPU A-B benchmark and report validation
+on:
+  push:
+    branches:
+      - feat/testing-background
+    paths:
+      - "scripts/phase4_*.py"
+      - "scripts/test_phase4.py"
+      - "scripts/v4-gpu-benchmark.sh"
+      - "experiments/configs/phase4-workloads.json"
+      - "experiments/schemas/benchmark-report.schema.json"
+      - ".github/workflows/phase4-benchmarks.yml"
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cpu-benchmark-infrastructure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Python syntax and source/config validity
+        run: |
+          python -m py_compile scripts/phase4_benchmark.py scripts/phase4_cuda.py scripts/phase4_validate.py scripts/test_phase4.py
+          python -m json.tool experiments/configs/phase4-workloads.json > /dev/null
+          python -m json.tool experiments/schemas/benchmark-report.schema.json > /dev/null
+          bash -n scripts/v4-gpu-benchmark.sh
+      - name: Unit tests and adversarial negative measurement contracts
+        run: python -m unittest discover -s scripts -p 'test_phase4.py' -v
+      - name: Real CPU-only synthetic A/B wall-clock smoke
+        run: python scripts/phase4_benchmark.py --profile ci-cpu-mock --output results/phase4/ci-benchmark.json
+      - name: Reject malformed outputs and enforce no fake GPU claims
+        run: python scripts/phase4_validate.py --input results/phase4/ci-benchmark.json --require-backend cpu
+      - name: Publish isolated CPU synthetic benchmark report
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase4-cpu-synthetic-timing
+          path: results/phase4/ci-benchmark.json
+          retention-days: 30
+          if-no-files-found: error

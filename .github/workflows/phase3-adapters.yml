@@ -1,0 +1,61 @@
+name: Phase 3 model adapters and operator injection
+on:
+  push:
+    branches:
+      - feat/testing-background
+    paths:
+      - "motor_inferencia/src/experiment.rs"
+      - "motor_inferencia/src/dinov2.rs"
+      - "motor_inferencia/src/lib.rs"
+      - "scripts/phase3_registry.py"
+      - "scripts/test_phase3.py"
+      - "experiments/configs/preprocess-profiles.json"
+      - "experiments/configs/phase3-adapters.json"
+      - ".github/workflows/phase3-adapters.yml"
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  adapter-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Syntax check and versioned JSON configs
+        run: |
+          python -m py_compile scripts/phase3_registry.py scripts/test_phase3.py
+          python -m json.tool experiments/configs/preprocess-profiles.json > /dev/null
+          python -m json.tool experiments/configs/phase3-adapters.json > /dev/null
+      - name: Phase 3 adversarial adapter configuration tests
+        run: python -m unittest discover -s scripts -p 'test_phase3.py' -v
+      - name: Phase 3 deterministic operator ablation and mock conformance
+        run: python scripts/phase3_registry.py --output results/phase3/conformance.json
+      - name: Publish only aggregated numerical/adapters metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase3-adapter-conformance-metadata
+          path: results/phase3/conformance.json
+          retention-days: 30
+          if-no-files-found: error
+  rust-adapters:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: motor_inferencia
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.100.0"
+          components: rustfmt, clippy
+      - name: Enforce Rust formatting without modifying source
+        run: cargo fmt --all -- --check
+      - name: Mock adapter and injection Rust unit tests
+        run: cargo test --locked experiment::tests -- --nocapture
+      - name: Rust Clippy for architecture contracts
+        run: cargo clippy --locked --all-targets -- -D warnings

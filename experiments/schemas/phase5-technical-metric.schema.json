@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ORCA Phase 5 technical metric, no clinical performance claims",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scope",
+    "dataset_id",
+    "source_pair_id",
+    "source_record_id",
+    "source_record_sha256",
+    "split",
+    "case_id",
+    "metric_name",
+    "unit",
+    "value",
+    "preprocess_revision",
+    "requested_device",
+    "actual_device",
+    "gpu_verified",
+    "clinical_validated",
+    "clinical_label_mapping",
+    "wsi_metadata",
+    "image_or_mask_created"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "scope": {
+      "const": "technical_instrumentation_only"
+    },
+    "dataset_id": {
+      "const": "ORCA_512x512"
+    },
+    "source_pair_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "source_record_id": {
+      "type": "string",
+      "pattern": "^metric:[a-f0-9]{64}$"
+    },
+    "source_record_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "split": {
+      "enum": [
+        "training",
+        "testing"
+      ]
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^TCGA-[A-Z0-9]{2}-[A-Z0-9]{4}$"
+    },
+    "metric_name": {
+      "enum": [
+        "mask_foreground_retained_fraction",
+        "mask_foreground_pixel_count",
+        "operator_max_abs_error",
+        "operator_relative_l2_error",
+        "cpu_probe_latency_ms"
+      ]
+    },
+    "unit": {
+      "enum": [
+        "ratio",
+        "pixels",
+        "fp32_abs",
+        "milliseconds"
+      ]
+    },
+    "value": {
+      "type": "number",
+      "minimum": 0
+    },
+    "preprocess_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "requested_device": {
+      "const": "cpu"
+    },
+    "actual_device": {
+      "const": "cpu"
+    },
+    "gpu_verified": {
+      "const": false
+    },
+    "clinical_validated": {
+      "const": false
+    },
+    "clinical_label_mapping": {
+      "const": "unknown"
+    },
+    "wsi_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "level",
+        "magnification",
+        "micrometers_per_pixel",
+        "evidence_id"
+      ],
+      "properties": {
+        "x": {
+          "type": "null"
+        },
+        "y": {
+          "type": "null"
+        },
+        "level": {
+          "type": "null"
+        },
+        "magnification": {
+          "type": "null"
+        },
+        "micrometers_per_pixel": {
+          "type": "null"
+        },
+        "evidence_id": {
+          "type": "null"
+        }
+      }
+    },
+    "image_or_mask_created": {
+      "const": false
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "dataset_id": "ORCA_512x512",
+  "record_revision": "orca-provenance-v1",
+  "source": {
+    "official_dataset_url": "https://sites.google.com/unibas.it/orca/home",
+    "download_page_url": "https://sites.google.com/unibas.it/orca/download",
+    "paper_url": "https://www.mdpi.com/2076-3417/10/22/8285",
+    "paper_doi": "10.3390/app10228285",
+    "origin_reported_by_publisher": "TCGA",
+    "publication_2020_reference": "Martino et al., Deep Learning-Based Pixel-Wise Lesion Segmentation on Oral Squamous Cell Carcinoma Images, Applied Sciences 10(22):8285, 2020",
+    "paper_mask_classes_reported": [
+      "carcinoma_white",
+      "noncarcinoma_tissue_gray",
+      "non_tissue_black"
+    ]
+  },
+  "repository_copy": {
+    "content_tree_lock": "experiments/configs/orca-source-lock.json",
+    "pair_manifest": "experiments/fixtures/orca-manifest.json",
+    "source_directory": "ORCA_512x512",
+    "pairs": 200,
+    "split_names": [
+      "training",
+      "testing"
+    ],
+    "source_image_size": [
+      512,
+      512
+    ],
+    "mask_format": "grayscale_8bit",
+    "actual_mask_values": [
+      0,
+      255
+    ],
+    "binary_mask_conversion_trace": "not_provided",
+    "original_source_file_hash_matches_official_download": "not_verified",
+    "clinical_label_mapping": "unknown",
+    "pixel_value_semantics": {
+      "0": "technical_binary_background_only",
+      "255": "technical_binary_foreground_only"
+    }
+  },
+  "split_policy": {
+    "identity_level": "tcga_case_from_filename",
+    "slide_level": "filename_without_final_core_suffix",
+    "preserve_existing_split": true,
+    "split_names_are_not_official_split_provenance": true,
+    "forbid_case_cross_split": true,
+    "forbid_slide_cross_split": true,
+    "forbid_exact_duplicate_bytes": true,
+    "forbid_declared_derivative_cross_split": true,
+    "undocumented_visual_near_duplicate_detection": "not_guaranteed"
+  },
+  "physical_origin": {
+    "status": "unverified",
+    "coordinate_system": "local_512x512_pixel_coordinates_only",
+    "wsi_x": null,
+    "wsi_y": null,
+    "wsi_level": null,
+    "magnification": null,
+    "micrometers_per_pixel": null,
+    "evidence_id": null
+  },
+  "redistribution": {
+    "policy_revision": "2026-12-06",
+    "status": "permission_not_confirmed",
+    "explicit_license_url": null,
+    "official_terms_observed": "educational purpose; no warranty; cite Martino et al.",
+    "decision": "do_not_redistribute_new_copies",
+    "preexisting_originals_in_public_git": true,
+    "remove_or_rehost_without_owner_approval": false,
+    "further_action": "request rights clarification from dataset maintainers and verify license of transformed copy"
+  },
+  "clinical_evaluation_allowed": false,
+  "annotator_verified_against_original": false,
+  "evidence": [
+    {
+      "id": "official_orca_site",
+      "kind": "official_dataset_page",
+      "url": "https://sites.google.com/unibas.it/orca/home",
+      "supports": [
+        "TCGA provenance claimed by ORCA",
+        "educational purpose",
+        "citation requested",
+        "validation and test sets described"
+      ]
+    },
+    {
+      "id": "martino_2020",
+      "kind": "publisher_paper",
+      "url": "https://www.mdpi.com/2076-3417/10/22/8285",
+      "supports": [
+        "three-class original mask description",
+        "historical resizing 512 pixels",
+        "research provenance context"
+      ]
+    },
+    {
+      "id": "local_manifest",
+      "kind": "locked_repository_manifest",
+      "url": "experiments/fixtures/orca-manifest.json",
+      "supports": [
+        "200 pairs with SHA256",
+        "actual split filenames",
+        "mask 0/255 observed"
+      ]
+    }
+  ]
+}

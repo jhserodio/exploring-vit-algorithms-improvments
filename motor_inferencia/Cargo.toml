@@ -1,13 +1,13 @@
 [package]
 name = "motor_inferencia"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 
+# FP32 numerical reference is CPU-only and implemented in standalone Rust.
+# GPU kernels are native CUDA Rust and live in ../cuda-kernels (CUDA 13.3+).
 [dependencies]
-candle-core = { path = "../candle/candle-core", features = ["cuda"] }
-candle-nn = { path = "../candle/candle-nn", features = ["cuda"] }
-candle-transformers = { path = "../candle/candle-transformers", features = ["cuda"] }
-
-image = "0.24.9"
-hf-hub = "0.3.2"
 anyhow = "1.0.86"
+image = "0.24.9"
+ndarray = "0.16.1"
+safetensors = "0.5.3"
+libm = "0.2.11"

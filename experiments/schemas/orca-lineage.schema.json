@@ -1,0 +1,322 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ORCA phase 5 technical-only lineage registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "records"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "records": {
+      "type": "array",
+      "minItems": 200,
+      "items": {
+        "$ref": "#/$defs/lineage_record"
+      }
+    }
+  },
+  "$defs": {
+    "lineage_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node_id",
+        "role",
+        "source_pair_id",
+        "parent_id",
+        "split",
+        "case_id",
+        "slide_id",
+        "core_id",
+        "image_sha256",
+        "mask_sha256",
+        "image_path",
+        "mask_path",
+        "source_size",
+        "binary_labels",
+        "clinical_label_semantics",
+        "wsi_origin",
+        "derived_kind",
+        "transform",
+        "measurement",
+        "measurement_record_sha256",
+        "created_image_or_mask"
+      ],
+      "properties": {
+        "node_id": {
+          "type": "string",
+          "pattern": "^(original|metric|plan):[a-f0-9]{64}$"
+        },
+        "role": {
+          "enum": [
+            "original",
+            "derived"
+          ]
+        },
+        "source_pair_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "parent_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "split": {
+          "enum": [
+            "training",
+            "testing"
+          ]
+        },
+        "case_id": {
+          "type": "string",
+          "pattern": "^TCGA-[A-Z0-9]{2}-[A-Z0-9]{4}$"
+        },
+        "slide_id": {
+          "type": "string",
+          "pattern": "^TCGA-[A-Z0-9]{2}-[A-Z0-9]{4}-.+$"
+        },
+        "core_id": {
+          "type": "integer",
+          "enum": [
+            0,
+            1
+          ]
+        },
+        "image_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "mask_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "image_path": {
+          "type": "string"
+        },
+        "mask_path": {
+          "type": "string"
+        },
+        "source_size": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": 512
+            },
+            {
+              "const": 512
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "binary_labels": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": 0
+            },
+            {
+              "const": 255
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "clinical_label_semantics": {
+          "const": "not_proven_for_binary_variant"
+        },
+        "wsi_origin": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y",
+            "level",
+            "magnification",
+            "micrometers_per_pixel",
+            "evidence_id"
+          ],
+          "properties": {
+            "x": {
+              "type": "null"
+            },
+            "y": {
+              "type": "null"
+            },
+            "level": {
+              "type": "null"
+            },
+            "magnification": {
+              "type": "null"
+            },
+            "micrometers_per_pixel": {
+              "type": "null"
+            },
+            "evidence_id": {
+              "type": "null"
+            }
+          }
+        },
+        "created_image_or_mask": {
+          "const": false
+        },
+        "derived_kind": {
+          "enum": [
+            null,
+            "mask_patch_coverage",
+            "crop_plan"
+          ]
+        },
+        "transform": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "measurement": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "measurement_record_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "original"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "parent_id": {
+                "type": "null"
+              },
+              "derived_kind": {
+                "type": "null"
+              },
+              "transform": {
+                "type": "null"
+              },
+              "measurement": {
+                "type": "null"
+              },
+              "measurement_record_sha256": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "derived_kind": {
+                "const": "mask_patch_coverage"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "role": {
+                "const": "derived"
+              },
+              "measurement_record_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "transform": {
+                "type": "object",
+                "required": [
+                  "operation",
+                  "source_size",
+                  "resized_size",
+                  "crop_xy",
+                  "crop_size",
+                  "patch_size",
+                  "patch_grid",
+                  "mask_interpolation",
+                  "rgb_interpolation",
+                  "preprocessing_revision"
+                ],
+                "properties": {
+                  "operation": {
+                    "const": "mask_patch_coverage"
+                  }
+                }
+              },
+              "measurement": {
+                "type": "object",
+                "required": [
+                  "source_white_pixels",
+                  "resized_white_pixels",
+                  "cropped_white_pixels",
+                  "retained_white_fraction",
+                  "patch_values_sha256"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "derived_kind": {
+                "const": "crop_plan"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "role": {
+                "const": "derived"
+              },
+              "measurement": {
+                "type": "null"
+              },
+              "measurement_record_sha256": {
+                "type": "null"
+              },
+              "transform": {
+                "type": "object",
+                "required": [
+                  "operation",
+                  "source_size",
+                  "source_xywh",
+                  "output_size",
+                  "mask_interpolation"
+                ],
+                "properties": {
+                  "operation": {
+                    "const": "crop_plan"
+                  },
+                  "mask_interpolation": {
+                    "const": "Nearest"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
