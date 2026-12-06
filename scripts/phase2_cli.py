@@ -85,7 +85,7 @@ def do_spatial_report(root: Path, manifest: dict, output: Path, *, limit: int) -
             "dataset_id": manifest["dataset_id"], "model_id": manifest["model_id"],
             "shape": [37,37], "dtype": "f32",
             "requested_device": "cpu", "actual_device": "cpu",
-            "baseline_revision": "V0-Rust-CPU-oracle",
+            "baseline_revision": "phase2-geometry-from-V0-preprocess-v1",
             "candidate_revision": "identity-v1",
             "source_to_processed_matrix": geom["source_to_processed_matrix"],
             "crop": geom["crop"], "patch_size": geom["patch_size"],

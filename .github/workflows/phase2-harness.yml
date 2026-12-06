@@ -42,20 +42,12 @@ jobs:
         run: python scripts/phase2_cli.py mock --output results/phase2/mock.json
       - name: Produce deterministic 200-pair SHA-256 manifest (read-only originals)
         run: python scripts/phase2_cli.py manifest --output results/phase2/orca-manifest.json
-      - name: Verify manifest against actual dataset bytes
-        run: python scripts/phase2_cli.py verify --manifest results/phase2/orca-manifest.json
+      - name: Compare with committed 200-pair SHA-256 manifest snapshot
+        run: cmp -s results/phase2/orca-manifest.json experiments/fixtures/orca-manifest.json
+      - name: Verify committed manifest against actual dataset bytes
+        run: python scripts/phase2_cli.py verify --manifest experiments/fixtures/orca-manifest.json
       - name: Execute spatial registration and coverage on all 200 real masks
-        run: python scripts/phase2_cli.py report --manifest results/phase2/orca-manifest.json --output results/phase2/spatial-summary.json
-      - name: Emit versioned manifest as base64 for snapshot import (temporary)
-        run: |
-          python - <<'PY'
-          import base64,pathlib
-          content=pathlib.Path("results/phase2/orca-manifest.json").read_bytes()
-          encoded=base64.b64encode(content).decode()
-          for offset in range(0,len(encoded),4096):
-              print(f"PHASE2_MANIFEST_CHUNK::{offset//4096:04d}::{encoded[offset:offset+4096]}")
-          print("PHASE2_MANIFEST_CHUNK_COUNT::"+str((len(encoded)+4095)//4096))
-          PY
+        run: python scripts/phase2_cli.py report --manifest experiments/fixtures/orca-manifest.json --output results/phase2/spatial-summary.json
       - name: Publish non-image aggregated summary
         uses: actions/upload-artifact@v4
         with:

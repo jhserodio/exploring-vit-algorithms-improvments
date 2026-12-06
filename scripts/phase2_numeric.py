@@ -8,6 +8,8 @@ in the independent V0 Hugging Face workflow.
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+import hashlib
+import json
 import math
 from typing import Protocol
 from phase2_orca import HarnessContractError, require
@@ -186,9 +188,27 @@ class CandidateExecutor(Protocol):
 
 
 class ReferenceOracle:
-    revision = "V0-Rust-CPU-oracle"
+    # The full checkpoint-based DINOv2 V0 comparison has a separate workflow.
+    # This Phase 2 baseline is an independent stdlib mathematical oracle.
+    revision = "phase2-independent-operation-oracle-v1"
+
     def execute(self, tensor: TensorFrame) -> TensorFrame:
         return tensor
+
+    def evaluate(self, operation: str, args: dict, *, seed: int = 20261123) -> TensorFrame:
+        result = oracle(operation, args)
+        if result and isinstance(result[0], list):
+            rows, cols = len(result), len(result[0])
+            require(all(len(row) == cols for row in result), "ragged oracle result")
+            values = tuple(float(v) for row in result for v in row)
+            shape = (rows, cols)
+        else:
+            values = tuple(float(v) for v in result)
+            shape = (len(values),)
+        digest = hashlib.sha256(json.dumps({"operation":operation,"args":args},
+            sort_keys=True, separators=(",",":"), allow_nan=False).encode()).hexdigest()
+        return TensorFrame(shape, values, source_hash=digest, seed=seed,
+                           model_revision=self.revision)
 
 
 class IdentityCandidate:

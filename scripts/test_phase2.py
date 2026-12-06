@@ -14,6 +14,7 @@ from audit_orca_dataset import decode_png
 from phase2_orca import (HarnessContractError, build_manifest, validate_manifest,
                          spatial_coverage, compare_spatial, canonical_json)
 from phase2_numeric import (TensorFrame, compare, oracle, softmax, attention,
+                            ReferenceOracle,
                             IdentityCandidate, PerturbedCandidate,
                             SwappedTokensCandidate, run_candidate)
 from phase2_cli import compare_math_cases, do_mock_report
@@ -139,6 +140,13 @@ class NumericContracts(unittest.TestCase):
         s=compare_math_cases(ROOT/"experiments/fixtures/numeric_cases.json")
         self.assertEqual(s["failed"],0)
         self.assertGreaterEqual(s["passed"],10)
+
+    def test_reference_oracle_evaluates_operation_without_checkpoint(self):
+        frame=ReferenceOracle().evaluate("residual",{"a":[2.0,3.0],"b":[4.0,-1.0]})
+        self.assertEqual(frame.values,(6.0,2.0))
+        self.assertEqual(frame.shape,(2,))
+        self.assertEqual(frame.model_revision,ReferenceOracle.revision)
+        self.assertTrue(run_candidate(frame,IdentityCandidate())["passed"])
 
     def test_1370_token_attention_softmax_and_padding(self):
         logits=[-10000.0]*1370
