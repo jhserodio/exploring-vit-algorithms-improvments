@@ -56,3 +56,21 @@ máscaras, coordenadas clínicas ou nomes de casos. A licença de redistribuiç�
 e o mapeamento da máscara binária seguem não verificados. A medição efetiva
 com RTX 5070 Ti exige execução local e continua pendente. A Fase 7
 integrará os comandos operacionais de preflight/bench/smoke.
+
+## Evolução planejada — Fase 6-R (ainda aberta)
+
+A versão 1 continua válida como registro de instrumentação; não
+descrever dois registros do **mesmo objeto** como dois benchmarks
+independentes. Criar um manifest v2 compatível com v1 para registrar
+`experiment_id`, `run_id`, operador, camada, candidato,
+código/weights verificados e corretude específica ao experimento real.
+
+As duas medições futuras devem nascer de dois runs, aceitando
+latências diferentes. Validações de integridade, corretude e desempenho
+devem ser independentes; o status `passed` exige evidência de execução.
+Modelos aproximados não exigem digest bit a bit igual, mas orçamento
+de erro explícito.
+
+**Aceite:** R6-01..R6-02 no
+[plano completo](roadmap-refactor-3-7.md); nenhum item foi
+implementado nesta branch de replanejamento.
