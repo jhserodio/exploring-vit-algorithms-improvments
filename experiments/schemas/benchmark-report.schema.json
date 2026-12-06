@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Phase 4 paired CPU/GPU A-B instrument report",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "status",
+    "bench_kind",
+    "backend",
+    "profile_id",
+    "profile",
+    "seed",
+    "warmup_per_variant",
+    "repetitions",
+    "samples",
+    "summary",
+    "gpu_runtime_verified",
+    "algorithmic_speedup_claim",
+    "environment"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "status": {
+      "const": "passed"
+    },
+    "bench_kind": {
+      "const": "instrumentation_only"
+    },
+    "backend": {
+      "enum": [
+        "cpu",
+        "cuda"
+      ]
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "warmup_per_variant": {
+      "type": "integer",
+      "minimum": 3
+    },
+    "repetitions": {
+      "type": "integer",
+      "minimum": 7
+    },
+    "algorithmic_speedup_claim": {
+      "const": false
+    },
+    "gpu_runtime_verified": {
+      "type": "boolean"
+    },
+    "profile": {
+      "type": "object",
+      "required": [
+        "backend",
+        "seed",
+        "warmup",
+        "repetitions",
+        "bootstrap_samples",
+        "cpu_workers",
+        "dtype",
+        "batch",
+        "tokens",
+        "tile_size"
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "end_to_end",
+        "kernel"
+      ],
+      "properties": {
+        "end_to_end": {
+          "type": "object",
+          "required": [
+            "A",
+            "B",
+            "paired"
+          ]
+        },
+        "kernel": {
+          "type": "object",
+          "required": [
+            "A",
+            "B"
+          ]
+        },
+        "h2d": {
+          "type": "object"
+        },
+        "d2h": {
+          "type": "object"
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "required": [
+        "git_sha",
+        "python",
+        "platform",
+        "clock",
+        "measurement_time_utc"
+      ]
+    },
+    "samples": {
+      "type": "array",
+      "minItems": 7,
+      "items": {
+        "type": "object",
+        "required": [
+          "pair_index",
+          "order",
+          "A",
+          "B"
+        ],
+        "properties": {
+          "pair_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "order": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "enum": [
+                "A",
+                "B"
+              ]
+            }
+          },
+          "A": {
+            "$ref": "#/$defs/sample"
+          },
+          "B": {
+            "$ref": "#/$defs/sample"
+          }
+        }
+      }
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "sample": {
+      "type": "object",
+      "required": [
+        "variant",
+        "backend",
+        "requested_device",
+        "actual_device",
+        "timing_source",
+        "synchronized",
+        "gpu_events_verified",
+        "end_to_end_ms",
+        "kernel_ms",
+        "h2d_ms",
+        "d2h_ms",
+        "process_rss_peak_bytes",
+        "python_traced_peak_bytes",
+        "gpu_peak_allocated_bytes",
+        "gpu_peak_reserved_bytes",
+        "output_digest"
+      ],
+      "properties": {
+        "variant": {
+          "enum": [
+            "A",
+            "B"
+          ]
+        },
+        "backend": {
+          "enum": [
+            "cpu",
+            "cuda"
+          ]
+        },
+        "requested_device": {
+          "enum": [
+            "cpu",
+            "cuda"
+          ]
+        },
+        "actual_device": {
+          "enum": [
+            "cpu",
+            "cuda"
+          ]
+        },
+        "timing_source": {
+          "enum": [
+            "host_perf_counter_ns",
+            "cuda_events"
+          ]
+        },
+        "synchronized": {
+          "const": true
+        },
+        "gpu_events_verified": {
+          "type": "boolean"
+        },
+        "end_to_end_ms": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "kernel_ms": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "h2d_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "d2h_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "process_rss_peak_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "python_traced_peak_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "gpu_peak_allocated_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "gpu_peak_reserved_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "output_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}
