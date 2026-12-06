@@ -413,10 +413,10 @@ de integração acima delas.
 | `scripts/phase7_pipeline.py` | E2E real sem remover E2E mock |
 | `.github/workflows/*.yml`, `Makefile` | CI e comandos após refatoração |
 
-## 10. Sem alterações científicas nesta branch
+## 10. Escopo documental original da revisão
 
-Somente roadmap/documentos e testes **de consistência do plano** são
-modificados em `feat/updating-roadmap`. Nenhuma tarefa 3-R..7-R é
-marcada como concluída pela existência deste documento.
+A revisão original alterou apenas roadmap, documentos e testes **de
+consistência do plano**. Nenhuma tarefa 3-R..7-R é marcada como
+concluída pela existência deste documento.
 Os datasets, pesos, Rust, CUDA, fixtures, contratos V0/F1/F2,
 workflows existentes e scripts de execução permanecem preservados.
