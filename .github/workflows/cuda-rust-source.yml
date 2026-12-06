@@ -2,7 +2,7 @@ name: CUDA Rust 0.5 source build (GPU not required)
 on:
   push:
     branches:
-      - feat/testing-background
+      - main
     paths:
       - "cuda-kernels/**"
       - "motor_inferencia/src/operation_contract.rs"

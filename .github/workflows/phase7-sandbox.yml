@@ -1,7 +1,7 @@
 name: Phase 7 sandbox integration and readiness
 on:
   push:
-    branches: [feat/testing-background]
+    branches: [main]
     paths:
       - "Makefile"
       - "scripts/phase7_*.py"
@@ -14,7 +14,6 @@ on:
       - "scripts/phase6_registry.py"
       - "experiments/configs/**"
       - "experiments/fixtures/**"
-      - "docs/phase7-readiness.md"
       - ".github/workflows/phase7-sandbox.yml"
   pull_request:
   workflow_dispatch:

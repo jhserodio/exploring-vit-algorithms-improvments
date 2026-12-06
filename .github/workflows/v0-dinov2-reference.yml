@@ -3,7 +3,7 @@ name: V0 DINOv2 real-checkpoint CPU and spatial parity
 on:
   push:
     branches:
-      - feat/testing-background
+      - main
     paths:
       - "motor_inferencia/**"
       - "scripts/compare_dinov2_reference.py"

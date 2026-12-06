@@ -1,4 +1,4 @@
-name: Roadmap refactor review - baseline contracts and tests
+name: Sandbox baseline and integration validation
 
 on:
   push:
@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 jobs:
-  baseline-and-roadmap:
+  baseline-and-integration:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -27,10 +27,8 @@ jobs:
           components: clippy, rustfmt
       - name: Install pinned Phase 5 schema validator
         run: python -m pip install jsonschema==4.23.0
-      - name: Guard unchanged source/contract roadmap and all open revision gates
-        run: |
-          python -m py_compile scripts/test_roadmap_review.py
-          python -m unittest discover -s scripts -p 'test_roadmap_review.py' -v
+      - name: Check Python harness syntax without documentation dependencies
+        run: python -m compileall -q scripts
       - name: Phase 1 offline preflight
         run: make preflight
       - name: Full Python/Rust tests, formatting and Clippy
@@ -68,7 +66,7 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: updating-roadmap-aggregate-validation
+          name: sandbox-baseline-aggregate-validation
           path: |
             results/phase2/spatial-summary.json
             results/phase5/summary.json

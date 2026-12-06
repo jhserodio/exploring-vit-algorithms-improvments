@@ -14,7 +14,6 @@ ROOT = Path(__file__).resolve().parent.parent
 
 REQUIRED = (
     "rust-toolchain.toml",
-    "docs/phase2-test-harness.md",
     "motor_inferencia/Cargo.toml",
     "motor_inferencia/Cargo.lock",
     "motor_inferencia/src/operation_contract.rs",
@@ -31,9 +30,11 @@ REQUIRED = (
     "scripts/v1-gpu-acceptance.sh",
     "scripts/collect_env.sh",
     "scripts/compare_dinov2_reference.py",
-    "docs/v0-validation.md",
-    "PHASE1.md",
-    "roadmap.md",
+    "experiments/fixtures/orca-manifest.json",
+    "experiments/configs/orca-source-lock.json",
+    "experiments/configs/orca-provenance-policy.json",
+    "scripts/phase2_cli.py",
+    "scripts/phase5_provenance.py",
 )
 
 def validate(root: Path) -> list[str]:

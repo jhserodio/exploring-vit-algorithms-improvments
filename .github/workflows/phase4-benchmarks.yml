@@ -2,7 +2,7 @@ name: Phase 4 CPU A-B benchmark and report validation
 on:
   push:
     branches:
-      - feat/testing-background
+      - main
     paths:
       - "scripts/phase4_*.py"
       - "scripts/test_phase4.py"

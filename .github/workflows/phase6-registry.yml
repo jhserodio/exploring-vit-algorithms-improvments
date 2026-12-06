@@ -1,7 +1,7 @@
 name: Phase 6 immutable registry and regression gates
 on:
   push:
-    branches: [feat/testing-background]
+    branches: [main]
     paths:
       - "scripts/phase6_*.py"
       - "scripts/test_phase6.py"

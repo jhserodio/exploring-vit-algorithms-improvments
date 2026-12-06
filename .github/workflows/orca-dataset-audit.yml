@@ -2,7 +2,7 @@ name: ORCA existing-image dataset audit
 on:
   push:
     branches:
-      - feat/testing-background
+      - main
     paths:
       - "ORCA_512x512/**"
       - "scripts/audit_orca_dataset.py"

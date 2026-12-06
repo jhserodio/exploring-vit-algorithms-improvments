@@ -2,7 +2,7 @@ name: Phase 3 model adapters and operator injection
 on:
   push:
     branches:
-      - feat/testing-background
+      - main
     paths:
       - "motor_inferencia/src/experiment.rs"
       - "motor_inferencia/src/dinov2.rs"
