@@ -3,10 +3,10 @@ name: Roadmap refactor review - baseline contracts and tests
 on:
   push:
     branches:
-      - feat/updating-roadmap
+      - main
   pull_request:
     branches:
-      - feat/testing-background
+      - main
   workflow_dispatch:
 
 permissions:
