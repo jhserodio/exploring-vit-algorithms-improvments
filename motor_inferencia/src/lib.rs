@@ -5,6 +5,7 @@
 pub mod dinov2;
 pub mod operation_contract;
 pub mod preprocess;
+pub mod orca;
 pub mod spatial;
 
 use anyhow::Result;

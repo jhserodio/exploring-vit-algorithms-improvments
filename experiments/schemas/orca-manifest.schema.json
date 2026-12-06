@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ORCA Phase 2 deterministic manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "dataset_id",
+    "source",
+    "label_scheme",
+    "redistribution_rights",
+    "width",
+    "height",
+    "seed",
+    "model_id",
+    "dtype",
+    "layout",
+    "requested_device",
+    "tolerances",
+    "pairs"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "dataset_id": {
+      "const": "ORCA_512x512"
+    },
+    "source": {
+      "type": "string"
+    },
+    "label_scheme": {
+      "const": "binary_0_255_clinical_interpretation_pending"
+    },
+    "redistribution_rights": {
+      "const": "not_independently_confirmed"
+    },
+    "width": {
+      "const": 512
+    },
+    "height": {
+      "const": 512
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "model_id": {
+      "type": "string"
+    },
+    "dtype": {
+      "const": "f32"
+    },
+    "layout": {
+      "const": "CHW"
+    },
+    "requested_device": {
+      "const": "cpu"
+    },
+    "tolerances": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_abs",
+        "relative_l2"
+      ],
+      "properties": {
+        "max_abs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "relative_l2": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "pairs": {
+      "type": "array",
+      "minItems": 200,
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "core_id",
+          "split",
+          "image_path",
+          "mask_path",
+          "image_sha256",
+          "mask_sha256",
+          "source_width",
+          "source_height",
+          "mask_values",
+          "label_schema_version",
+          "preprocessing_revision",
+          "annotation_source",
+          "clinical_label_semantics",
+          "wsi_x",
+          "wsi_y",
+          "micrometers_per_pixel"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "pattern": "^TCGA-[A-Z0-9]{2}-[A-Z0-9]{4}$"
+          },
+          "core_id": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "split": {
+            "enum": [
+              "training",
+              "testing"
+            ]
+          },
+          "image_path": {
+            "type": "string"
+          },
+          "mask_path": {
+            "type": "string"
+          },
+          "image_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "mask_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "source_width": {
+            "const": 512
+          },
+          "source_height": {
+            "const": 512
+          },
+          "mask_values": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": 0
+              },
+              {
+                "const": 255
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "label_schema_version": {
+            "const": "orca-binary-pixel-0-255-v1"
+          },
+          "preprocessing_revision": {
+            "const": "dinov2-v0-592-518-catmullrom-mask-nearest-v1"
+          },
+          "annotation_source": {
+            "const": "original_corresponding_file"
+          },
+          "clinical_label_semantics": {
+            "const": "not_proven_for_binary_variant"
+          },
+          "wsi_x": {
+            "type": "null"
+          },
+          "wsi_y": {
+            "type": "null"
+          },
+          "micrometers_per_pixel": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  }
+}

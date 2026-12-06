@@ -22,7 +22,7 @@ PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 CASE_PATTERN = re.compile(r"TCGA-[A-Za-z0-9]{2}-[A-Za-z0-9]{4}")
 
 
-def decode_png(path: Path, pixel_counts: bool) -> dict:
+def decode_png(path: Path, pixel_counts: bool, return_pixels: bool = False) -> dict:
     raw = path.read_bytes()
     if not raw.startswith(PNG_MAGIC):
         raise ValueError(f"invalid PNG signature: {path}")
@@ -65,6 +65,7 @@ def decode_png(path: Path, pixel_counts: bool) -> dict:
     if len(raw_pixels) != height * (stride + 1):
         raise ValueError(f"unexpected decompressed scanline length: {path}")
     hist = Counter()
+    collected_pixels = bytearray() if return_pixels else None
     retained_white_approx = 0
     previous = bytearray(stride)
     for row in range(height):
@@ -90,6 +91,8 @@ def decode_png(path: Path, pixel_counts: bool) -> dict:
                     predictor = left if da <= db and da <= dc else up if db <= dc else upper_left
                     scanline[x] = (scanline[x] + predictor) & 255
             hist.update(scanline)
+            if collected_pixels is not None:
+                collected_pixels.extend(scanline)
             # The current V0 model resizes 512 -> 592 then center-crops 518.
             # On the original 512 grid this keeps approximately [32,480)^2.
             # This is an alignment-risk estimate, NOT model inference or
@@ -104,6 +107,7 @@ def decode_png(path: Path, pixel_counts: bool) -> dict:
         "width": width, "height": height, "depth": depth,
         "color_type": color, "sha256": sha256(raw).hexdigest(),
         "pixel_counts": hist,
+        "pixels": bytes(collected_pixels) if collected_pixels is not None else None,
         "retained_white_approx": retained_white_approx,
     }
 
