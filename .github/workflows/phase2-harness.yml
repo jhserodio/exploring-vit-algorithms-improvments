@@ -51,7 +51,10 @@ jobs:
           python - <<'PY'
           import base64,pathlib
           content=pathlib.Path("results/phase2/orca-manifest.json").read_bytes()
-          print("PHASE2_MANIFEST_B64::"+base64.b64encode(content).decode())
+          encoded=base64.b64encode(content).decode()
+          for offset in range(0,len(encoded),4096):
+              print(f"PHASE2_MANIFEST_CHUNK::{offset//4096:04d}::{encoded[offset:offset+4096]}")
+          print("PHASE2_MANIFEST_CHUNK_COUNT::"+str((len(encoded)+4095)//4096))
           PY
       - name: Publish non-image aggregated summary
         uses: actions/upload-artifact@v4
