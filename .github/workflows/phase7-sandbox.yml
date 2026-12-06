@@ -1,0 +1,92 @@
+name: Phase 7 sandbox integration and readiness
+on:
+  push:
+    branches: [feat/testing-background]
+    paths:
+      - "Makefile"
+      - "scripts/phase7_*.py"
+      - "scripts/test_phase7.py"
+      - "scripts/v7-gpu-readiness.sh"
+      - "scripts/phase2_*.py"
+      - "scripts/phase3_registry.py"
+      - "scripts/phase4_*.py"
+      - "scripts/phase5_*.py"
+      - "scripts/phase6_registry.py"
+      - "experiments/configs/**"
+      - "experiments/fixtures/**"
+      - "docs/phase7-readiness.md"
+      - ".github/workflows/phase7-sandbox.yml"
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cpu-sandbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.100.0"
+          components: clippy, rustfmt
+      - name: Verify shell, Python, and Docker Compose setup
+        run: |
+          python -m py_compile scripts/phase7_pipeline.py scripts/test_phase7.py
+          bash -n scripts/v7-gpu-readiness.sh scripts/v1-gpu-acceptance.sh scripts/v4-gpu-benchmark.sh
+          make preflight
+      - name: Full CPU tests, Rust, formatting and Clippy
+        run: make test
+      - name: End-to-end numerical adapter, negative gate, CPU A/B and registry
+        run: make bench
+      - name: Validate technical-only published summary
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path("results/phase7/summary.json").read_text())
+          assert d["status"]=="passed" and d["identity_plugin_passed"]
+          assert d["corrupt_plugin_rejected"] and d["registry_comparison"]=="passed"
+          assert d["backend"]=="cpu" and d["gpu_runtime_verified"] is False
+          assert d["new_images_or_masks_created"] is False
+          assert d["clinical_validated"] is False
+          summary=Path("results/phase7/summary.json").read_text()
+          assert "TCGA-" not in summary and ".png" not in summary
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase7-sandbox-cpu-summary
+          path: results/phase7/summary.json
+          retention-days: 30
+          if-no-files-found: error
+  cuda-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    container:
+      image: nvidia/cuda:13.3.0-devel-ubuntu24.04
+    env:
+      CUDA_TOOLKIT_PATH: /usr/local/cuda
+      CUDA_HOME: /usr/local/cuda
+      HOME: /root
+      CARGO_HOME: /root/.cargo
+      RUSTUP_HOME: /root/.rustup
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install source-build dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates curl build-essential pkg-config libssl-dev \
+            clang libclang-dev git
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.100.0"
+          components: clippy, rustfmt
+      - name: Compile and fmt GPU probe source without claiming CUDA execution
+        run: |
+          nvcc --version
+          cargo fmt --manifest-path cuda-kernels/Cargo.toml -- --check
+          cargo check --manifest-path cuda-kernels/Cargo.toml --locked --all-targets
