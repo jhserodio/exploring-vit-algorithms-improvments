@@ -19,7 +19,7 @@ Este diretório documenta o **passo a passo executado**. Cada arquivo apresenta 
 | 06 | [Fase 6 — Reprodutibilidade](fases/06-registro.md) | Identidade de runs, SHA-256, resultados |
 | 07 | [Fase 7 — Aceitação](fases/07-integracao.md) | Pipeline mock, comandos Make, CI e runbook |
 
-A [linha de evolução e decisões](historico-e-decisoes.md) explica a separação entre infraestrutura e experimentos científicos. O [roadmap completo](roadmap.md) e a [refatoração planejada](../docs/roadmap-refactor-3-7.md) registram o que **ainda falta implementar**. A documentação-base histórica está preservada na própria branch `relatorio-ic`, em `docs/`, `PHASE0.md` e `PHASE1.md`, para permitir auditoria das decisões.
+A [linha de evolução e decisões](historico-e-decisoes.md) explica a separação entre infraestrutura e experimentos científicos. O [roadmap completo — arquivo histórico](../roadmap.md) e a [refatoração planejada](../docs/roadmap-refactor-3-7.md) registram o que **ainda falta implementar**. A documentação-base histórica está preservada nesta branch: [roadmap original](../roadmap.md), [checklist de testes e entregas](../test-checklist-roadmap.md), [PHASE0](../PHASE0.md), [PHASE1](../PHASE1.md) e [documentos de apoio](../docs/). Esses materiais são mantidos como evidência do desenvolvimento, não como dependências de runtime.
 
 ## Resultados principais comprovados
 
