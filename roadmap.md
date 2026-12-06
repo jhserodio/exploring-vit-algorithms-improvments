@@ -186,20 +186,38 @@ diagnóstico de OSCC. Direitos do dataset e semântica clínica ainda
 não confirmados são declarados e acompanhados na Fase 5.
 
 
-## Fase 3 — Adaptadores e injeção experimental [PLANEJADA]
+## Fase 3 — Adaptadores e injeção experimental [CONCLUÍDA]
 
-- [ ] Definir trait/config `ModelAdapter` com capacidades explícitas:
-  patch size, CLS, registers, token order, grade, dtype e checkpoint ID.
-- [ ] Criar registro e adaptadores **mock** para pelo menos duas
-  configurações de ViT, sem baixar/implementar novos backbones.
-- [ ] Interface de troca por operação (`baseline`/`candidate`) com
-  política `unsupported → error`, identificação de código e ablação.
-- [ ] Teste que confirma mesma fixture/mesmo operador em dois adapters
-  compatíveis; falha clara em incompatibilidades.
-- [ ] Versionar perfis de pré-processamento e manter V0 fixado como oráculo.
+**Objetivo:** fornecer contratos de capacidade, registro de duas
+configurações mock distintas e seleção de implementações por operador,
+sem baixar novos pesos nem desenvolver modelos/algoritmos científicos.
+[Especificação e critérios de aceite](docs/phase3-adapters.md).
 
-**Gate:** contratos e testes de conformance passam com adaptadores fake;
-integrar um modelo real diferente será trabalho experimental futuro.
+- [x] Estender a trait `ModelAdapter` com `capabilities()`: patch size,
+  CLS, register tokens, token ordering, grade, dimensão oculta, FP32,
+  layout, device, ID de modelo/checkpoint e revisão do preprocess.
+- [x] Registrar `mock-vit-p14-cls-v1` e
+  `mock-vit-p16-registers-v1`, além da referência real
+  `facebook/dinov2-base` **sem executar outro backbone real**;
+  produzir features e entradas **numéricas**, não novas imagens.
+- [x] Implementar `AblationRouter` e slots por operação para
+  `baseline`, `mock_identity` e `mock_corrupt_first`, com
+  `ablation_id`, revisão do código e
+  **`unsupported → error`, sem GPU→CPU oculto**.
+- [x] Confirmar a mesma fixture de GEMM/residual em dois adapters
+  com mesmas dimensões de operador; detectar candidatos corrompidos,
+  e recusar dimensões incompatíveis, mixes de registers/patches,
+  token ordering incorreto e equivalência espacial indevida.
+- [x] Versionar `preprocess-profiles.json` e `phase3-adapters.json`,
+  mantendo V0 fixo em 592→518, patch 14, grid 37×37,
+  checkpoint original `f9e44c81…`; integrar testes Rust,
+  Python e CI especializada com relatório agregado.
+
+**Gate:** adapter mock + candidato identidade passam; corrupção,
+adapter desconhecido, slot ausente, mismatch, alteração V0 e falso
+CUDA **falham explicitamente**. São apenas contratos de
+instrumentação; não significam inferência real em um segundo modelo,
+execução CUDA ou qualidade clínica.
 
 ## Fase 4 — Benchmark e perfis CPU/GPU [PLANEJADA]
 

@@ -27,6 +27,12 @@ clínica ou avaliação real de câncer.
   negativas em CI. [Fase 2](docs/phase2-test-harness.md),
   [manifest](experiments/fixtures/orca-manifest.json),
   [proveniência](docs/orca-source-policy.md).
+- **Fase 3: adaptadores e injeção concluídos.** Contratos
+  `ModelAdapter::capabilities` em Rust, dois ViTs mock com
+  configurações distintas, perfis de preprocessing versionados,
+  roteamento `baseline/candidate` por operação e teste
+  de incompatibilidades. [Fase 3](docs/phase3-adapters.md),
+  [configurações](experiments/configs/phase3-adapters.json).
 
 `source-ready` e `sandbox-config-ready` não significam que
 a RTX 5070 Ti já executou os kernels. O estado `gpu-verified`
@@ -78,6 +84,22 @@ verificados nos arquivos são 0 e 255**; o sentido clínico da
 variante binária e licença de redistribuição ainda precisam
 de documentação externa, acompanhada na Fase 5.
 
+
+## Testar adaptadores e injeção (Fase 3)
+
+```sh
+python3 -m unittest discover -s scripts -p 'test_phase3.py' -v
+python3 scripts/phase3_registry.py --output results/phase3/adapter-conformance.json
+cd motor_inferencia
+cargo test --locked experiment::tests
+cargo fmt --all -- --check
+cargo clippy --all-targets --locked -- -D warnings
+```
+
+A Fase 3 usa apenas fixtures **numéricas** e contratos. A
+paridade V0 com checkpoint oficial continua validada
+separadamente, e o backend CUDA permanece indisponível
+para modelos completos.
 
 ## GPU local: instrumentação, não algoritmo de pesquisa
 

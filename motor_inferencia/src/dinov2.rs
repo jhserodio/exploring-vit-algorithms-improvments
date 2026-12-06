@@ -4,7 +4,9 @@
 //! token retention over CPU throughput. The dedicated NVIDIA CUDA Rust crate
 //! implements GPU operations independently; full CUDA forward is a later gate.
 //! Model: facebook/dinov2-base, original FP32 safetensors, 518px native grid.
-use crate::{ModelAdapter, experiment::ModelCapabilities, preprocess::ImageTensor, spatial::DenseFeatures};
+use crate::{
+    ModelAdapter, experiment::ModelCapabilities, preprocess::ImageTensor, spatial::DenseFeatures,
+};
 use anyhow::{Context, Result, bail, ensure};
 use ndarray::{Array2, Axis, s};
 use safetensors::{Dtype, SafeTensors};

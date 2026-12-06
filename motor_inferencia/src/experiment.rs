@@ -15,8 +15,7 @@ use std::collections::HashSet;
 
 /// V0 original preprocessing and checkpoint must not be changed by mock runs.
 pub const V0_PREPROCESS_REVISION: &str = "dinov2-v0-592-518-catmullrom-mask-nearest-v1";
-pub const V0_CHECKPOINT_ID: &str =
-    "facebook/dinov2-base@f9e44c814b77203eaa57a6bdbbd535f21ede1415";
+pub const V0_CHECKPOINT_ID: &str = "facebook/dinov2-base@f9e44c814b77203eaa57a6bdbbd535f21ede1415";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TokenOrder {
@@ -117,22 +116,38 @@ impl ModelCapabilities {
     }
 
     pub fn validate(&self) -> Result<()> {
-        ensure!(!self.model_id.is_empty() && !self.checkpoint_id.is_empty(),
-                "missing model/checkpoint identity");
-        ensure!(!self.preprocessing.revision.is_empty(), "missing preprocess revision");
-        ensure!(self.preprocessing.crop_size > 0 && self.preprocessing.resize_shortest > 0,
-                "invalid preprocessing dimensions");
-        ensure!(self.patch_size > 0 && self.hidden_dim > 0, "invalid patch/hidden dimensions");
+        ensure!(
+            !self.model_id.is_empty() && !self.checkpoint_id.is_empty(),
+            "missing model/checkpoint identity"
+        );
+        ensure!(
+            !self.preprocessing.revision.is_empty(),
+            "missing preprocess revision"
+        );
+        ensure!(
+            self.preprocessing.crop_size > 0 && self.preprocessing.resize_shortest > 0,
+            "invalid preprocessing dimensions"
+        );
+        ensure!(
+            self.patch_size > 0 && self.hidden_dim > 0,
+            "invalid patch/hidden dimensions"
+        );
         let rows = self.grid_height.checked_mul(self.patch_size);
         let cols = self.grid_width.checked_mul(self.patch_size);
-        ensure!(rows == Some(self.preprocessing.crop_size)
+        ensure!(
+            rows == Some(self.preprocessing.crop_size)
                 && cols == Some(self.preprocessing.crop_size),
-                "patch grid does not match preprocessing crop");
+            "patch grid does not match preprocessing crop"
+        );
         ensure!(self.has_cls, "DenseFeatures requires explicit CLS");
-        ensure!(self.dtype == DType::F32 && self.layout == Layout::RowMajor,
-                "current spatial interface supports FP32 row-major only");
-        ensure!(self.supported_devices == [Device::Cpu],
-                "mock and V0 reference must not claim CUDA support");
+        ensure!(
+            self.dtype == DType::F32 && self.layout == Layout::RowMajor,
+            "current spatial interface supports FP32 row-major only"
+        );
+        ensure!(
+            self.supported_devices == [Device::Cpu],
+            "mock and V0 reference must not claim CUDA support"
+        );
         self.hidden_token_count()?;
         Ok(())
     }
@@ -141,9 +156,12 @@ impl ModelCapabilities {
     pub fn same_kernel_fixture(&self, other: &Self, kernel: Kernel) -> Result<KernelSpec> {
         self.validate()?;
         other.validate()?;
-        ensure!(self.patch_count()? == other.patch_count()?
-                && self.hidden_dim == other.hidden_dim && self.dtype == other.dtype,
-                "incompatible kernel fixture dimensions/dtype");
+        ensure!(
+            self.patch_count()? == other.patch_count()?
+                && self.hidden_dim == other.hidden_dim
+                && self.dtype == other.dtype,
+            "incompatible kernel fixture dimensions/dtype"
+        );
         self.kernel_fixture(kernel)
     }
 
@@ -151,13 +169,15 @@ impl ModelCapabilities {
     pub fn spatially_compatible(&self, other: &Self) -> Result<()> {
         self.validate()?;
         other.validate()?;
-        ensure!(self.patch_size == other.patch_size
+        ensure!(
+            self.patch_size == other.patch_size
                 && self.preprocessing == other.preprocessing
                 && self.grid_height == other.grid_height
                 && self.grid_width == other.grid_width
                 && self.token_order == other.token_order
                 && self.register_tokens == other.register_tokens,
-                "incompatible spatial geometry/token ordering");
+            "incompatible spatial geometry/token ordering"
+        );
         Ok(())
     }
 
@@ -172,23 +192,33 @@ impl ModelCapabilities {
         let (inputs, output) = match kernel {
             Kernel::ResidualAdd => (vec![matrix(&rows), matrix(&rows)], matrix(&rows)),
             Kernel::Gemm => (vec![matrix(&rows), matrix(&second)], matrix(&rows)),
-            Kernel::SoftmaxLast | Kernel::Gelu =>
-                (vec![matrix(&rows)], matrix(&rows)),
-            Kernel::LayerNorm =>
-                (vec![matrix(&rows), matrix(&channel), matrix(&channel)], matrix(&rows)),
+            Kernel::SoftmaxLast | Kernel::Gelu => (vec![matrix(&rows)], matrix(&rows)),
+            Kernel::LayerNorm => (
+                vec![matrix(&rows), matrix(&channel), matrix(&channel)],
+                matrix(&rows),
+            ),
         };
-        let spec = KernelSpec { kernel, inputs, output };
-        spec.require_device(Device::Cpu).map_err(anyhow::Error::msg)?;
+        let spec = KernelSpec {
+            kernel,
+            inputs,
+            output,
+        };
+        spec.require_device(Device::Cpu)
+            .map_err(anyhow::Error::msg)?;
         Ok(spec)
     }
 }
 
 /// Strictly strip register tokens and restore canonical [CLS,patches].
-pub fn dense_from_raw_tokens(hidden: &Array2<f32>, caps: &ModelCapabilities) -> Result<DenseFeatures> {
+pub fn dense_from_raw_tokens(
+    hidden: &Array2<f32>,
+    caps: &ModelCapabilities,
+) -> Result<DenseFeatures> {
     caps.validate()?;
-    ensure!(hidden.nrows() == caps.hidden_token_count()?
-            && hidden.ncols() == caps.hidden_dim,
-            "raw token count or hidden dimension mismatch");
+    ensure!(
+        hidden.nrows() == caps.hidden_token_count()? && hidden.ncols() == caps.hidden_dim,
+        "raw token count or hidden dimension mismatch"
+    );
     ensure!(hidden.iter().all(|x| x.is_finite()), "nonfinite raw token");
     let patches = caps.patch_count()?;
     let patch_start = match caps.token_order {
@@ -197,7 +227,8 @@ pub fn dense_from_raw_tokens(hidden: &Array2<f32>, caps: &ModelCapabilities) -> 
     };
     let mut canonical = Array2::<f32>::zeros((1 + patches, caps.hidden_dim));
     canonical.row_mut(0).assign(&hidden.row(0));
-    canonical.slice_mut(s![1.., ..])
+    canonical
+        .slice_mut(s![1.., ..])
         .assign(&hidden.slice(s![patch_start..patch_start + patches, ..]));
     DenseFeatures::from_hidden(&canonical, caps.grid_height, caps.grid_width)
 }
@@ -221,9 +252,13 @@ impl MockViT {
             // Pure numeric fixture; does not synthesize a clinical image.
             values: vec![0.0; 3 * side * side],
             geometry: CropGeometry {
-                original_width: side as u32, original_height: side as u32,
-                resized_width: side as u32, resized_height: side as u32,
-                crop_left: 0, crop_top: 0, output_size: side as u32,
+                original_width: side as u32,
+                original_height: side as u32,
+                resized_width: side as u32,
+                resized_height: side as u32,
+                crop_left: 0,
+                crop_top: 0,
+                output_size: side as u32,
             },
         }
     }
@@ -268,9 +303,14 @@ impl ModelAdapter for MockViT {
     }
     fn forward_features(&self, input: &ImageTensor) -> Result<DenseFeatures> {
         let side = self.capabilities.preprocessing.crop_size;
-        ensure!(input.shape == [1, 3, side, side] && input.values.len() == 3 * side * side,
-                "mock input tensor shape does not match its preprocessing profile");
-        ensure!(input.values.iter().all(|x| x.is_finite()), "nonfinite fixture input");
+        ensure!(
+            input.shape == [1, 3, side, side] && input.values.len() == 3 * side * side,
+            "mock input tensor shape does not match its preprocessing profile"
+        );
+        ensure!(
+            input.values.iter().all(|x| x.is_finite()),
+            "nonfinite fixture input"
+        );
         dense_from_raw_tokens(&self.raw_tokens_fixture()?, &self.capabilities)
     }
 }
@@ -280,20 +320,30 @@ pub fn mock_adapters() -> Vec<MockViT> {
         model_id: "mock-vit-p14-cls-v1",
         checkpoint_id: "mock-checkpoint-none:p14-v1",
         preprocessing: PreprocessProfile::mock14(),
-        patch_size: 14, grid_height: 2, grid_width: 2, hidden_dim: 3,
-        has_cls: true, register_tokens: 0,
+        patch_size: 14,
+        grid_height: 2,
+        grid_width: 2,
+        hidden_dim: 3,
+        has_cls: true,
+        register_tokens: 0,
         token_order: TokenOrder::ClsRegistersPatches,
-        dtype: DType::F32, layout: Layout::RowMajor,
+        dtype: DType::F32,
+        layout: Layout::RowMajor,
         supported_devices: vec![Device::Cpu],
     };
     let with_registers = ModelCapabilities {
         model_id: "mock-vit-p16-registers-v1",
         checkpoint_id: "mock-checkpoint-none:p16-v1",
         preprocessing: PreprocessProfile::mock16(),
-        patch_size: 16, grid_height: 2, grid_width: 2, hidden_dim: 3,
-        has_cls: true, register_tokens: 2,
+        patch_size: 16,
+        grid_height: 2,
+        grid_width: 2,
+        hidden_dim: 3,
+        has_cls: true,
+        register_tokens: 2,
         token_order: TokenOrder::ClsRegistersPatches,
-        dtype: DType::F32, layout: Layout::RowMajor,
+        dtype: DType::F32,
+        layout: Layout::RowMajor,
         supported_devices: vec![Device::Cpu],
     };
     vec![
@@ -303,7 +353,8 @@ pub fn mock_adapters() -> Vec<MockViT> {
 }
 
 pub fn mock_by_id(model_id: &str) -> Result<MockViT> {
-    mock_adapters().into_iter()
+    mock_adapters()
+        .into_iter()
         .find(|mock| mock.model_id() == model_id)
         .ok_or_else(|| anyhow::anyhow!("unsupported adapter: {model_id}"))
 }
@@ -358,30 +409,59 @@ impl AblationRouter {
         ensure!(!ablation_id.is_empty(), "ablation id required");
         let mut seen = HashSet::new();
         for slot in &slots {
-            ensure!(seen.insert(slot.kernel as u8), "duplicate operator injection slot");
+            ensure!(
+                seen.insert(slot.kernel as u8),
+                "duplicate operator injection slot"
+            );
         }
-        Ok(Self { ablation_id: ablation_id.to_owned(), slots })
+        Ok(Self {
+            ablation_id: ablation_id.to_owned(),
+            slots,
+        })
     }
 
-    pub fn execute(&self, spec: &KernelSpec, inputs: &[Vec<f32>],
-                   tolerance: (f64, f64)) -> Result<OperationResult> {
+    pub fn execute(
+        &self,
+        spec: &KernelSpec,
+        inputs: &[Vec<f32>],
+        tolerance: (f64, f64),
+    ) -> Result<OperationResult> {
         // An unsupported device/op must fail, never silently become CPU.
-        spec.require_device(Device::Cpu).map_err(anyhow::Error::msg)?;
-        ensure!(spec.output.dtype == DType::F32 && spec.output.layout == Layout::RowMajor,
-                "CPU numerical oracle supports FP32 row-major only");
-        ensure!(tolerance.0.is_finite() && tolerance.1.is_finite()
-                && tolerance.0 >= 0.0 && tolerance.1 >= 0.0,
-                "invalid ablation tolerance");
-        let slot = self.slots.iter()
+        spec.require_device(Device::Cpu)
+            .map_err(anyhow::Error::msg)?;
+        ensure!(
+            spec.output.dtype == DType::F32 && spec.output.layout == Layout::RowMajor,
+            "CPU numerical oracle supports FP32 row-major only"
+        );
+        ensure!(
+            tolerance.0.is_finite()
+                && tolerance.1.is_finite()
+                && tolerance.0 >= 0.0
+                && tolerance.1 >= 0.0,
+            "invalid ablation tolerance"
+        );
+        let slot = self
+            .slots
+            .iter()
             .find(|s| s.kernel == spec.kernel)
             .ok_or_else(|| anyhow::anyhow!("unsupported operation: no explicit injection slot"))?;
-        ensure!(slot.implementation != Implementation::Unsupported,
-                "unsupported operation implementation");
-        ensure!(spec.inputs.len() == inputs.len(), "wrong number of operation inputs");
+        ensure!(
+            slot.implementation != Implementation::Unsupported,
+            "unsupported operation implementation"
+        );
+        ensure!(
+            spec.inputs.len() == inputs.len(),
+            "wrong number of operation inputs"
+        );
         for (input, metadata) in inputs.iter().zip(&spec.inputs) {
-            ensure!(input.len() == metadata.elements().map_err(anyhow::Error::msg)?,
-                    "operator input length differs from tensor contract");
-            ensure!(input.iter().all(|x| x.is_finite()), "nonfinite operation input");
+            ensure!(
+                input.len() == metadata.elements().map_err(anyhow::Error::msg)?,
+                "operator input length differs from tensor contract"
+            );
+            ensure!(
+                input.iter().all(|x| x.is_finite()),
+                "nonfinite operation input"
+            );
         }
         let baseline = cpu_reference(spec, inputs)?;
         let mut output = baseline.clone();
@@ -389,22 +469,40 @@ impl AblationRouter {
             ensure!(!output.is_empty(), "cannot corrupt empty output");
             output[0] += 0.25;
         }
-        ensure!(output.iter().all(|v| v.is_finite()), "nonfinite operation result");
-        let max_abs = baseline.iter().zip(&output)
+        ensure!(
+            output.iter().all(|v| v.is_finite()),
+            "nonfinite operation result"
+        );
+        let max_abs = baseline
+            .iter()
+            .zip(&output)
             .map(|(a, b)| (*a as f64 - *b as f64).abs())
             .fold(0.0, f64::max);
-        let relative_l2 = baseline.iter().zip(&output)
+        let relative_l2 = baseline
+            .iter()
+            .zip(&output)
             .map(|(a, b)| (*a as f64 - *b as f64).powi(2))
-            .sum::<f64>().sqrt()
-            / baseline.iter().map(|x| (*x as f64).powi(2))
-                .sum::<f64>().sqrt().max(1e-12);
-        ensure!(max_abs.is_finite() && relative_l2.is_finite(), "nonfinite comparison metrics");
+            .sum::<f64>()
+            .sqrt()
+            / baseline
+                .iter()
+                .map(|x| (*x as f64).powi(2))
+                .sum::<f64>()
+                .sqrt()
+                .max(1e-12);
+        ensure!(
+            max_abs.is_finite() && relative_l2.is_finite(),
+            "nonfinite comparison metrics"
+        );
         Ok(OperationResult {
-            kernel: spec.kernel, ablation_id: self.ablation_id.clone(),
+            kernel: spec.kernel,
+            ablation_id: self.ablation_id.clone(),
             baseline_revision: Implementation::CpuReference.revision(),
             selected_revision: slot.implementation.revision(),
             actual_device: Device::Cpu,
-            output, max_abs, relative_l2,
+            output,
+            max_abs,
+            relative_l2,
             passed: max_abs <= tolerance.0 && relative_l2 <= tolerance.1,
         })
     }
@@ -427,8 +525,8 @@ fn cpu_reference(spec: &KernelSpec, inputs: &[Vec<f32>]) -> Result<Vec<f32>> {
                 for col in 0..n {
                     let mut sum = 0.0_f64;
                     for inner in 0..k {
-                        sum += inputs[0][row * k + inner] as f64
-                            * inputs[1][inner * n + col] as f64;
+                        sum +=
+                            inputs[0][row * k + inner] as f64 * inputs[1][inner * n + col] as f64;
                     }
                     result[row * n + col] = sum as f32;
                 }
@@ -455,11 +553,15 @@ fn cpu_reference(spec: &KernelSpec, inputs: &[Vec<f32>]) -> Result<Vec<f32>> {
             for (row, dst) in result.chunks_exact_mut(n).enumerate() {
                 let source = &inputs[0][row * n..(row + 1) * n];
                 let mean = source.iter().map(|x| *x as f64).sum::<f64>() / n as f64;
-                let var = source.iter().map(|x| (*x as f64 - mean).powi(2))
-                    .sum::<f64>() / n as f64;
+                let var = source
+                    .iter()
+                    .map(|x| (*x as f64 - mean).powi(2))
+                    .sum::<f64>()
+                    / n as f64;
                 for (channel, out) in dst.iter_mut().enumerate() {
                     *out = (((source[channel] as f64 - mean) / (var + 1e-6).sqrt())
-                        * inputs[1][channel] as f64 + inputs[2][channel] as f64) as f32;
+                        * inputs[1][channel] as f64
+                        + inputs[2][channel] as f64) as f32;
                 }
             }
         }
@@ -469,7 +571,10 @@ fn cpu_reference(spec: &KernelSpec, inputs: &[Vec<f32>]) -> Result<Vec<f32>> {
             }
         }
     }
-    ensure!(result.iter().all(|x| x.is_finite()), "nonfinite CPU reference output");
+    ensure!(
+        result.iter().all(|x| x.is_finite()),
+        "nonfinite CPU reference output"
+    );
     Ok(result)
 }
 
@@ -478,8 +583,14 @@ mod tests {
     use super::*;
 
     fn residual_data() -> [Vec<f32>; 2] {
-        [vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0],
-         vec![-1.0, 0.0, 1.0, -2.0, 0.0, 2.0, -3.0, 0.0, 3.0, -4.0, 0.0, 4.0]]
+        [
+            vec![
+                1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0,
+            ],
+            vec![
+                -1.0, 0.0, 1.0, -2.0, 0.0, 2.0, -3.0, 0.0, 3.0, -4.0, 0.0, 4.0,
+            ],
+        ]
     }
 
     #[test]
@@ -513,8 +624,10 @@ mod tests {
             assert_eq!(output.cell(1, 1, 0)?, 40.0);
             assert!(output.spatial_map.iter().all(|v| *v > 0.0));
         }
-        assert_ne!(mocks[0].capabilities().preprocessing,
-                   mocks[1].capabilities().preprocessing);
+        assert_ne!(
+            mocks[0].capabilities().preprocessing,
+            mocks[1].capabilities().preprocessing
+        );
         Ok(())
     }
 
@@ -539,10 +652,13 @@ mod tests {
         let b = mocks[1].capabilities();
         let spec = a.same_kernel_fixture(&b, Kernel::ResidualAdd)?;
         assert!(a.spatially_compatible(&b).is_err());
-        let runner = AblationRouter::new("mock-identity-a-b", vec![
-            OperationSlot {kernel: Kernel::ResidualAdd,
-                           implementation: Implementation::CandidateIdentity},
-        ])?;
+        let runner = AblationRouter::new(
+            "mock-identity-a-b",
+            vec![OperationSlot {
+                kernel: Kernel::ResidualAdd,
+                implementation: Implementation::CandidateIdentity,
+            }],
+        )?;
         let x = residual_data();
         let one = runner.execute(&spec, &x, (0.0, 0.0))?;
         let other = runner.execute(&b.kernel_fixture(Kernel::ResidualAdd)?, &x, (0.0, 0.0))?;
@@ -576,34 +692,69 @@ mod tests {
 
     #[test]
     fn unsupported_slots_duplicate_registry_and_cuda_fallback_rejected() -> Result<()> {
-        let spec = mock_adapters()[0].capabilities().kernel_fixture(Kernel::ResidualAdd)?;
+        let spec = mock_adapters()[0]
+            .capabilities()
+            .kernel_fixture(Kernel::ResidualAdd)?;
         let no_slots = AblationRouter::new("missing", vec![])?;
-        assert!(no_slots.execute(&spec, &residual_data(), (0.0, 0.0)).is_err());
-        assert!(AblationRouter::new("dup", vec![
-            OperationSlot { kernel: Kernel::ResidualAdd,
-                            implementation: Implementation::CpuReference },
-            OperationSlot { kernel: Kernel::ResidualAdd,
-                            implementation: Implementation::CandidateIdentity },
-        ]).is_err());
-        let unsupported = AblationRouter::new("deny", vec![OperationSlot {
-            kernel: Kernel::ResidualAdd, implementation: Implementation::Unsupported
-        }])?;
-        assert!(unsupported.execute(&spec, &residual_data(), (0.0, 0.0)).is_err());
+        assert!(
+            no_slots
+                .execute(&spec, &residual_data(), (0.0, 0.0))
+                .is_err()
+        );
+        assert!(
+            AblationRouter::new(
+                "dup",
+                vec![
+                    OperationSlot {
+                        kernel: Kernel::ResidualAdd,
+                        implementation: Implementation::CpuReference
+                    },
+                    OperationSlot {
+                        kernel: Kernel::ResidualAdd,
+                        implementation: Implementation::CandidateIdentity
+                    },
+                ]
+            )
+            .is_err()
+        );
+        let unsupported = AblationRouter::new(
+            "deny",
+            vec![OperationSlot {
+                kernel: Kernel::ResidualAdd,
+                implementation: Implementation::Unsupported,
+            }],
+        )?;
+        assert!(
+            unsupported
+                .execute(&spec, &residual_data(), (0.0, 0.0))
+                .is_err()
+        );
         let mut cuda = spec.clone();
         cuda.output.device = Device::Cuda;
-        for input in &mut cuda.inputs { input.device = Device::Cuda; }
-        assert!(unsupported.execute(&cuda, &residual_data(), (0.0, 0.0)).is_err());
+        for input in &mut cuda.inputs {
+            input.device = Device::Cuda;
+        }
+        assert!(
+            unsupported
+                .execute(&cuda, &residual_data(), (0.0, 0.0))
+                .is_err()
+        );
         Ok(())
     }
 
     #[test]
     fn ablation_detects_intentionally_bad_candidate_and_records_ids() -> Result<()> {
-        let spec = mock_adapters()[0].capabilities().kernel_fixture(Kernel::ResidualAdd)?;
+        let spec = mock_adapters()[0]
+            .capabilities()
+            .kernel_fixture(Kernel::ResidualAdd)?;
         let input = residual_data();
-        let runner = AblationRouter::new("bad-vs-good", vec![OperationSlot {
-            kernel: Kernel::ResidualAdd,
-            implementation: Implementation::CandidateCorruptFirst
-        }])?;
+        let runner = AblationRouter::new(
+            "bad-vs-good",
+            vec![OperationSlot {
+                kernel: Kernel::ResidualAdd,
+                implementation: Implementation::CandidateCorruptFirst,
+            }],
+        )?;
         let trial = runner.execute(&spec, &input, (1e-6, 1e-6))?;
         assert!(!trial.passed);
         assert!(trial.max_abs >= 0.24);
@@ -616,17 +767,34 @@ mod tests {
     #[test]
     fn mathematical_cpu_reference_has_five_kernel_fixtures() -> Result<()> {
         let caps = mock_adapters()[0].capabilities();
-        let route = AblationRouter::new("baseline-all", [
-            Kernel::ResidualAdd, Kernel::Gemm, Kernel::SoftmaxLast,
-            Kernel::LayerNorm, Kernel::Gelu
-        ].into_iter().map(|kernel| OperationSlot {
-            kernel, implementation: Implementation::CpuReference
-        }).collect())?;
-        for kernel in [Kernel::Gemm, Kernel::SoftmaxLast, Kernel::LayerNorm, Kernel::Gelu] {
+        let route = AblationRouter::new(
+            "baseline-all",
+            [
+                Kernel::ResidualAdd,
+                Kernel::Gemm,
+                Kernel::SoftmaxLast,
+                Kernel::LayerNorm,
+                Kernel::Gelu,
+            ]
+            .into_iter()
+            .map(|kernel| OperationSlot {
+                kernel,
+                implementation: Implementation::CpuReference,
+            })
+            .collect(),
+        )?;
+        for kernel in [
+            Kernel::Gemm,
+            Kernel::SoftmaxLast,
+            Kernel::LayerNorm,
+            Kernel::Gelu,
+        ] {
             let spec = caps.kernel_fixture(kernel)?;
-            let inputs: Vec<Vec<f32>> = spec.inputs.iter().map(|spec| {
-                vec![1.0; spec.elements().expect("valid dims")]
-            }).collect();
+            let inputs: Vec<Vec<f32>> = spec
+                .inputs
+                .iter()
+                .map(|spec| vec![1.0; spec.elements().expect("valid dims")])
+                .collect();
             let result = route.execute(&spec, &inputs, (0.0, 0.0))?;
             assert!(result.passed);
             assert!(result.output.iter().all(|v| v.is_finite()));

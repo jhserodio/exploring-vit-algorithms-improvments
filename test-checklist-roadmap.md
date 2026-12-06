@@ -52,9 +52,21 @@ nem de inferência do modelo completo. [Fase 1](PHASE1.md).
 [Auditoria do acervo](docs/orca-dataset-audit.md).
 
 
-## Fases 3–7 [PLANEJADAS]
+## Fase 3 — adaptadores e injeção [CONCLUÍDA]
 
-- [ ] Adaptadores e interfaces mock de experimentos.
+- [x] Contrato Rust `ModelAdapter::capabilities` com CLS, registers,
+  grid, patch, token order, dtype, preprocess e checkpoint ID.
+- [x] Dois adaptadores mock e referência V0 fixa, sem novos backbones.
+- [x] `AblationRouter` com `baseline`/`identity`/`corrupt`,
+  identificação de versão e política unsupported→error.
+- [x] Testes de mesma fixture de operador, incompatibilidade
+  espacial, token order e rejeição de CUDA→CPU fallback.
+- [x] Configurações JSON versionadas e CI Rust/Python de conformance.
+
+[Especificação Fase 3](docs/phase3-adapters.md).
+
+## Fases 4–7 [PLANEJADAS]
+
 - [ ] Benchmark A/B e instrumentação CPU/GPU.
 - [ ] Validar esquema binário ORCA e proveniência WSI/µm/px
   quando disponível, preservando os dois cores por caso.

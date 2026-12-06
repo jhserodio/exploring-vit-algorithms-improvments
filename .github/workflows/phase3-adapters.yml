@@ -53,18 +53,8 @@ jobs:
         with:
           toolchain: "1.100.0"
           components: rustfmt, clippy
-      - name: Format Phase 3 source and capture canonical snapshot (temporary)
-        run: |
-          cargo fmt --all
-          printf 'PHASE3_RUSTFMT_EXPERIMENT::'
-          base64 -w0 src/experiment.rs
-          echo
-          printf 'PHASE3_RUSTFMT_DINOV2::'
-          base64 -w0 src/dinov2.rs
-          echo
-          printf 'PHASE3_RUSTFMT_LIB::'
-          base64 -w0 src/lib.rs
-          echo
+      - name: Enforce Rust formatting without modifying source
+        run: cargo fmt --all -- --check
       - name: Mock adapter and injection Rust unit tests
         run: cargo test --locked experiment::tests -- --nocapture
       - name: Rust Clippy for architecture contracts
