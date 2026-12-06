@@ -1,8 +1,8 @@
 # Checklist operacional da sandbox
 
-**Fonte de verdade:** [roadmap.md](roadmap.md). A branch
-`feat/testing-background` prepara apenas configurações, testes,
-benchmarks e interfaces; não implementa algoritmos de pesquisa.
+**Fonte de verdade:** [roadmap.md](roadmap.md). As fases V0 e 1–7
+concluíram a infraestrutura de configuração, testes, benchmarks e
+interfaces; algoritmos de pesquisa continuam fora do escopo implementado.
 
 ## V0 — referência numérica [CONCLUÍDA]
 
@@ -133,6 +133,6 @@ Ver [auditoria e plano detalhados](docs/roadmap-refactor-3-7.md) e
 - [ ] 7-R: aceite end-to-end DINOv2 real, mantendo testes
   mock rápidos, CUDA-source e comandos operacionais.
 
-**Fora desta branch de replanejamento:** implementação dos itens
+**Trabalho futuro, não concluído:** implementação dos itens
 3-R..7-R, forward CUDA completo, algoritmos otimizados, novos
 backbones reais, treinamento e resultados de qualidade OSCC.
