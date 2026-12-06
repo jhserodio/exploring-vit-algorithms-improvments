@@ -1,0 +1,43 @@
+name: Phase 6 immutable registry and regression gates
+on:
+  push:
+    branches: [feat/testing-background]
+    paths:
+      - "scripts/phase6_*.py"
+      - "scripts/test_phase6.py"
+      - "scripts/phase4_*.py"
+      - "experiments/configs/**"
+      - "experiments/fixtures/numeric_cases.json"
+      - ".github/workflows/phase6-registry.yml"
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Registry syntax and adversarial contracts
+        run: |
+          python -m py_compile scripts/phase6_registry.py scripts/test_phase6.py
+          python -m unittest discover -s scripts -p 'test_phase6.py' -v
+      - name: Existing Phase 4 CPU benchmark
+        run: python scripts/phase4_benchmark.py --profile ci-cpu-mock --output results/phase4/benchmark.json
+      - name: Register identical input runs and test deterministic correctness gate
+        run: |
+          python scripts/phase6_registry.py collect --benchmark results/phase4/benchmark.json --output results/phase6/run-a
+          python scripts/phase6_registry.py collect --benchmark results/phase4/benchmark.json --output results/phase6/run-b
+          python scripts/phase6_registry.py compare results/phase6/run-a/*.json results/phase6/run-b/*.json --output results/phase6/comparison.json
+          python scripts/phase6_registry.py collect --kind source-only --outcome excluded --reason gpu_unavailable_in_ci --output results/phase6/source-only
+      - name: Publish metadata only
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase6-cpu-metadata-only
+          path: results/phase6/
+          retention-days: 30
+          if-no-files-found: error
