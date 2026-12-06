@@ -75,7 +75,7 @@ class RoadmapRefactorPlanTests(unittest.TestCase):
             "3": 6, "4": 4, "5": 4, "6": 4, "7": 5,
         }
         for phase, count in expected.items():
-            ids = re.findall(r"^- \[ \] \*\*(" + phase + r"-R\.\d+)\*\*:", self.refactor, re.M)
+            ids = re.findall(r"^- \[ \] \*\*(" + phase + r"-R\.\d+):\*\*", self.refactor, re.M)
             self.assertEqual(
                 ids, [f"{phase}-R.{i}" for i in range(1, count + 1)],
                 f"missing or incorrectly checked/open Phase {phase} refactor tasks",
