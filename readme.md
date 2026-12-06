@@ -1,5 +1,10 @@
 # ViT Research Sandbox — Rust, CUDA e histopatologia
 
+> **Arquivo de pesquisa (`relatorio-ic`):** os relatos por etapa, roadmap,
+> checklist e documentos de apoio estão disponíveis no
+> **[relatório técnico completo](relatorio/README.md)**.
+> O código operacional mantido está na branch [`main`](https://github.com/jhserodio/exploring-vit-algorithms-improvments/tree/main).
+
 Ambiente de pesquisa para estudar **otimizações matemáticas e computacionais em
 Vision Transformers (ViT)**, com foco futuro em análise de imagens
 histopatológicas de carcinoma espinocelular oral (**OSCC**).
