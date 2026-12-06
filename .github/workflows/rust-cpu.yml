@@ -21,7 +21,7 @@ jobs:
         run: |
           python3 ../scripts/sandbox_preflight.py --json
           python3 -m unittest discover -s ../scripts -p 'test_sandbox_preflight.py' -v
-          bash -n ../scripts/*.sh
+          for script in ../scripts/*.sh; do bash -n "$script"; done
       - name: Validate CPU/GPU Compose service configuration
         run: docker compose -f ../docker-compose.yml --profile gpu config --quiet
       - name: Verify CPU container build
