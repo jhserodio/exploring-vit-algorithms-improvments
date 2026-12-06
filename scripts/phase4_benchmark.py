@@ -370,11 +370,23 @@ def validate_report(report: dict) -> None:
             samples.append(sample)
         require(samples[0].output_digest==samples[1].output_digest,
                 "missing correctness parity")
+    summary=report.get("summary",{})
+    stages=("end_to_end","kernel","h2d","d2h") if report["backend"]=="cuda" else ("end_to_end","kernel")
+    for stage in stages:
+        column=stage+"_ms"
+        values=summary.get(stage,{})
+        for variant in ("A","B"):
+            observed=[entry[variant][column] for entry in report["samples"]]
+            require(values.get(variant)==latency_stats(observed),
+                    f"inconsistent/forged summary statistics: {stage}/{variant}")
+    if report["backend"]=="cpu":
+        require("h2d" not in summary and "d2h" not in summary,
+                "CPU report may not claim transfer statistics")
     computed=paired_bootstrap(
         [entry["A"]["end_to_end_ms"] for entry in report["samples"]],
         [entry["B"]["end_to_end_ms"] for entry in report["samples"]],
         report["seed"], p["bootstrap_samples"])
-    require(report.get("summary",{}).get("end_to_end",{}).get("paired")==computed,
+    require(summary.get("end_to_end",{}).get("paired")==computed,
             "paired intervals were not computed from recorded samples")
 
 
@@ -408,6 +420,10 @@ def main() -> int:
         profiles=json.loads(args.config.read_text(encoding="utf-8"))
         profile=Profile.from_config(profiles,args.profile,args.workers)
         if profile.backend=="cpu":
+            # Keep the configured worker budget explicit for future native
+            # operator adapters; only the profile's thread pool runs here.
+            for key in ("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","RAYON_NUM_THREADS"):
+                os.environ[key]=str(profile.cpu_workers)
             fn=cpu_factory(profile)
         else:
             # CUDA dependencies must NOT be imported on the CPU CI path.
@@ -434,8 +450,18 @@ def main() -> int:
         return 0
     except (HarnessContractError,ValueError,OSError,KeyError,TypeError,
             RuntimeError,MemoryError,ModuleNotFoundError) as exc:
-        # If any benchmark stage fails (including OOM/driver), do not
-        # emit a success report or smuggle in CPU fallback measurements.
+        # Persist an explicit failure, replacing any stale previous SUCCESS.
+        # A failure record is intentionally invalid for acceptance.
+        failed={"schema_version":1,"status":"failed",
+                "profile_id":args.profile,"failure_reason":str(exc),
+                "gpu_runtime_verified":False,
+                "algorithmic_speedup_claim":False}
+        try:
+            args.output.parent.mkdir(parents=True,exist_ok=True)
+            args.output.write_text(json.dumps(failed,indent=2,sort_keys=True)+"\n",
+                                   encoding="utf-8")
+        except OSError:
+            pass
         print(f"Phase 4 benchmark FAILED: {exc}",file=sys.stderr)
         return 1
 

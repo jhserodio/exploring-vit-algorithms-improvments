@@ -219,21 +219,42 @@ CUDA **falham explicitamente**. São apenas contratos de
 instrumentação; não significam inferência real em um segundo modelo,
 execução CUDA ou qualidade clínica.
 
-## Fase 4 — Benchmark e perfis CPU/GPU [PLANEJADA]
+## Fase 4 — Benchmark e perfis CPU/GPU [CONCLUÍDA COMO INFRAESTRUTURA]
 
-- [ ] Harness com warmup, execução sincronizada na GPU, repetições,
-  mediana/p50/p95, memória pico, eventos GPU e medição separada de H2D/D2H.
-- [ ] Configurar perfis de workload (batch, dtype, tokens, tamanho de tiles,
-  CPU workers 1/2/4/6/8), com controle de seed e recursos.
-- [ ] A/B pareado, execução intercalada para controlar drift térmico e
-  relatório de variância/intervalo; sem alegar speedup com single-run.
-- [ ] Perfis de benchmark sem GPU (mock/CPU) no CI e perfil GPU opcional
-  executado apenas na máquina apropriada.
-- [ ] Testar JSON de timing com dados artificiais e negativas (OOM, erro,
-  ausência de driver, warmup insuficiente).
+**Objetivo:** oferecer comparador A/B mensurável, reproduzível e
+auditável, **sem** afirmar que a GPU foi executada ou que um algoritmo
+de pesquisa ficou mais rápido. [Especificação](docs/phase4-benchmarks.md).
 
-**Gate:** com duas funções sintéticas conhecidas, o harness detecta
-ganho/queda e rejeita dados de performance incompletos.
+- [x] Harness com **warmup mínimo de 3**, sincronização explícita
+  na GPU opcional, repetição mínima de 7 pares, p50/p95,
+  desvio-padrão, IQR, memória de pico e **tempos CUDA por
+  eventos reais** separados em H2D/kernel/D2H. Não reportar
+  GPU a partir de temporizador CPU.
+- [x] Perfis JSON com batch, FP32, tokens, tamanho de tile,
+  workers CPU **1/2/4/6/8**, seed e limite de recursos; fixture
+  CPU de checksum/sleep e profile GPU local opcional.
+- [x] Planejamento A/B **pareado, intercalado AB/BA com seed**,
+  intervalos bootstrap 95%, mediana A/B e sinal
+  `faster/slower/inconclusive`; resultados sintéticos nunca
+  são divulgados como speedup científico.
+- [x] Harness de benchmark **CPU de verdade** validado na
+  GitHub Actions; instrumentador CUDA opcional pronto para
+  ser usado **somente na workstation com NVIDIA**, sem
+  fallback e sem afirmar `gpu-verified` antecipadamente.
+- [x] Schema, parser e testes negativos para relatório
+  adulterado, OOM, falha de execução, driver ausente,
+  warmup/repetições insuficientes, sincronização/transferência
+  faltantes e declaração falsa de eventos CUDA. Duas funções
+  matemáticas temporizadas de forma controlada validam
+  detecção de ganho e queda.
+
+**Gate:** os mocks de tempo conhecidos demonstram
+comparação A/B positiva e negativa, relatórios incompletos
+são rejeitados, e nenhuma execução GPU é simulada. O
+**teste local real da RTX 5070 Ti continua como validação
+operacional externa pendente**, com procedimento pronto em
+`scripts/v4-gpu-benchmark.sh`. Esta fase conclui
+instrumentação, não medições científicas de inferência.
 
 ## Fase 5 — Schemas de proveniência e integridade do acervo [PLANEJADA]
 

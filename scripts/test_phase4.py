@@ -218,7 +218,7 @@ class Phase4Contracts(unittest.TestCase):
     def test_duplicate_or_malformed_report_rows_fail(self):
         r=run_paired(profile(),predictable_runner()[0])
         validate_report(r)
-        for mutate in ("missing","wrongorder","few","fakestatus","fakegpu","warmup"):
+        for mutate in ("missing","wrongorder","few","fakestatus","fakegpu","warmup","forgedstats","seed"):
             bad=copy.deepcopy(r)
             if mutate=="missing":
                 del bad["samples"][0]["A"]["kernel_ms"]
@@ -232,9 +232,32 @@ class Phase4Contracts(unittest.TestCase):
                 bad["gpu_runtime_verified"]=True
             elif mutate=="warmup":
                 bad["warmup_per_variant"]=0
+            elif mutate=="forgedstats":
+                bad["summary"]["end_to_end"]["A"]["p95_ms"]=0.0001
+            elif mutate=="seed":
+                bad["seed"]=22
             with self.subTest(mutate=mutate),self.assertRaises(
                     (HarnessContractError,KeyError,TypeError)):
                 validate_report(bad)
+
+    def test_cli_failure_replaces_stale_success_and_validator_rejects_it(self):
+        import io
+        from contextlib import redirect_stderr
+        from phase4_benchmark import main
+        from phase4_validate import main as validator
+        with tempfile.TemporaryDirectory() as temp:
+            path=Path(temp)/"report.json"
+            path.write_text('{"status":"passed","gpu_runtime_verified":true}')
+            with patch.object(sys,"argv",["phase4_benchmark.py",
+                                          "--profile","unsupported",
+                                          "--output",str(path)]),redirect_stderr(io.StringIO()):
+                self.assertEqual(main(),1)
+            failed=json.loads(path.read_text())
+            self.assertEqual(failed["status"],"failed")
+            self.assertFalse(failed["gpu_runtime_verified"])
+            with patch.object(sys,"argv",["phase4_validate.py",
+                                          "--input",str(path)]),redirect_stderr(io.StringIO()):
+                self.assertEqual(validator(),1)
 
     def test_cli_writes_valid_json_and_does_not_write_images(self):
         import io

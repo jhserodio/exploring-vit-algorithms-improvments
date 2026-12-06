@@ -65,9 +65,26 @@ nem de inferência do modelo completo. [Fase 1](PHASE1.md).
 
 [Especificação Fase 3](docs/phase3-adapters.md).
 
-## Fases 4–7 [PLANEJADAS]
+## Fase 4 — benchmark e perfis CPU/GPU [CONCLUÍDA COMO INFRAESTRUTURA]
 
-- [ ] Benchmark A/B e instrumentação CPU/GPU.
+- [x] Benchmark A/B com warmup, repetições, AB/BA pareado
+  e bootstrap 95%, p50/p95, variância e IQR.
+- [x] Perfis versionados de batch/FP32/tokens/tiles/workers
+  1/2/4/6/8, seed e recurso CPU.
+- [x] Medição CPU real e código opcional de eventos CUDA
+  com sincronização, H2D/kernel/D2H e memória de pico.
+- [x] Relatórios JSON + schema e validação contra
+  OOM/driver ausente, fake CUDA, warmup e stats forjadas.
+- [x] CI CPU com duas funções mock de tempo conhecido,
+  sem declarar ganhos científicos.
+
+**Pendente operacional externa:** executar no hardware NVIDIA
+`bash scripts/v4-gpu-benchmark.sh`. A CI não confirma
+performance da RTX 5070 Ti nem forward DINOv2 CUDA.
+[Detalhes Fase 4](docs/phase4-benchmarks.md).
+
+## Fases 5–7 [PLANEJADAS]
+
 - [ ] Validar esquema binário ORCA e proveniência WSI/µm/px
   quando disponível, preservando os dois cores por caso.
 - [ ] Proveniência e relatórios reproduzíveis.

@@ -74,7 +74,7 @@ def cuda_factory(profile: Profile) -> Callable[[str], Sample]:
         host.copy_(torch.arange(n,dtype=torch.float32).remainder(31) / 31.0)
         device_data=torch.empty_like(host,device="cuda:0")
         device_output=torch.empty_like(host,device="cuda:0")
-        host_output=torch.empty_like(host,pin_memory=True)
+        host_output=torch.empty((n,),dtype=torch.float32,pin_memory=True)
     except (RuntimeError,torch.cuda.OutOfMemoryError) as exc:
         raise HarnessContractError(f"GPU allocation failure/OOM: {exc}") from exc
 

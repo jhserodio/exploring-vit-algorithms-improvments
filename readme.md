@@ -33,6 +33,12 @@ clínica ou avaliação real de câncer.
   roteamento `baseline/candidate` por operação e teste
   de incompatibilidades. [Fase 3](docs/phase3-adapters.md),
   [configurações](experiments/configs/phase3-adapters.json).
+- **Fase 4: infraestrutura A/B concluída.** Perfis de carga,
+  repetições AB/BA, p50/p95, intervalo bootstrap, comparador
+  e relatório JSON; evento CUDA + H2D/D2H é **opcional
+  e depende de GPU física**, ainda não executada localmente.
+  [Fase 4](docs/phase4-benchmarks.md),
+  [CI](.github/workflows/phase4-benchmarks.yml).
 
 `source-ready` e `sandbox-config-ready` não significam que
 a RTX 5070 Ti já executou os kernels. O estado `gpu-verified`
@@ -101,6 +107,27 @@ paridade V0 com checkpoint oficial continua validada
 separadamente, e o backend CUDA permanece indisponível
 para modelos completos.
 
+## Benchmark A/B reprodutível — Fase 4
+
+```bash
+python3 -m unittest discover -s scripts -p 'test_phase4.py' -v
+python3 scripts/phase4_benchmark.py \
+  --profile ci-cpu-mock \
+  --output results/phase4/ci-benchmark.json
+python3 scripts/phase4_validate.py \
+  --input results/phase4/ci-benchmark.json --require-backend cpu
+
+# Somente na workstation NVIDIA com CUDA e PyTorch CUDA:
+bash scripts/v4-gpu-benchmark.sh results/phase4/gpu
+```
+
+O benchmark CPU utiliza delays **artificiais** e mede o
+próprio harness, sem afirmar speedup algorítmico. O perfil
+CUDA opcional mede somente cópias H2D/D2H e uma operação
+aritmética pequena com eventos reais e sem fallback.
+A execução local da RTX 5070 Ti ainda precisa ser feita;
+consulte [os critérios de medição](docs/phase4-benchmarks.md).
+
 ## GPU local: instrumentação, não algoritmo de pesquisa
 
 ```sh
@@ -133,6 +160,8 @@ Para repetir localmente, consultar [PHASE0.md](PHASE0.md).
 [Análise de mudanças de escopo](docs/roadmap-reassessment.md) ·
 [Ambiente Fase 1](docs/phase1-design.md) ·
 [Harness de testes Fase 2](docs/phase2-test-harness.md) ·
+[Adaptadores Fase 3](docs/phase3-adapters.md) ·
+[Benchmark Fase 4](docs/phase4-benchmarks.md) ·
 [Checklist operacional](test-checklist-roadmap.md).
 
 O harness lê os pares já existentes em `ORCA_512x512/`; para
