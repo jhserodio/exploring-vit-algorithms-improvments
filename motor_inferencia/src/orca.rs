@@ -1,9 +1,9 @@
 //! Phase 2 ORCA geometry contract. This is NOT a segmentation algorithm.
 //! The image uses the existing V0 CatmullRom preprocessing; annotation masks
 //! use nearest-neighbor only and are never interpreted as clinical predictions.
+use crate::preprocess::{self, INPUT_SIZE, RESIZE_SHORTEST};
 use anyhow::{Result, ensure};
 use image::{DynamicImage, GrayImage, imageops};
-use crate::preprocess::{self, INPUT_SIZE, RESIZE_SHORTEST};
 
 pub const ORCA_SOURCE_SIZE: u32 = 512;
 pub const ORCA_PATCH: usize = 14;
@@ -24,26 +24,48 @@ pub struct MaskSpatialCoverage {
 }
 
 pub fn analyze_orca_pair(image: &DynamicImage, mask: &GrayImage) -> Result<MaskSpatialCoverage> {
-    ensure!(image.width() == ORCA_SOURCE_SIZE && image.height() == ORCA_SOURCE_SIZE,
-        "ORCA RGB image must be 512x512");
-    ensure!(mask.width() == image.width() && mask.height() == image.height(),
-        "image and mask dimensions differ");
-    ensure!(mask.pixels().all(|p| p[0] == 0 || p[0] == 255),
-        "ORCA mask must contain only class intensities 0 and 255");
+    ensure!(
+        image.width() == ORCA_SOURCE_SIZE && image.height() == ORCA_SOURCE_SIZE,
+        "ORCA RGB image must be 512x512"
+    );
+    ensure!(
+        mask.width() == image.width() && mask.height() == image.height(),
+        "image and mask dimensions differ"
+    );
+    ensure!(
+        mask.pixels().all(|p| p[0] == 0 || p[0] == 255),
+        "ORCA mask must contain only class intensities 0 and 255"
+    );
     let image_tensor = preprocess::preprocess(image)?;
     let geo = &image_tensor.geometry;
-    ensure!(geo.resized_width == RESIZE_SHORTEST && geo.resized_height == RESIZE_SHORTEST,
-        "unexpected V0 resize dimensions");
-    ensure!(geo.output_size == INPUT_SIZE && INPUT_SIZE as usize == ORCA_PATCH * ORCA_GRID,
-        "unexpected V0 patch grid");
+    ensure!(
+        geo.resized_width == RESIZE_SHORTEST && geo.resized_height == RESIZE_SHORTEST,
+        "unexpected V0 resize dimensions"
+    );
+    ensure!(
+        geo.output_size == INPUT_SIZE && INPUT_SIZE as usize == ORCA_PATCH * ORCA_GRID,
+        "unexpected V0 patch grid"
+    );
     // For ORCA input this maps 512->592 with left/top=37. RGB uses the
     // actual V0 preprocessing above (CatmullRom), not an approximation.
-    let resized_mask = imageops::resize(mask, geo.resized_width, geo.resized_height,
-        imageops::FilterType::Nearest);
-    let cropped_mask = imageops::crop_imm(&resized_mask, geo.crop_left, geo.crop_top,
-        INPUT_SIZE, INPUT_SIZE).to_image();
-    ensure!(cropped_mask.pixels().all(|p| p[0] == 0 || p[0] == 255),
-        "nearest-neighbor mask interpolation changed label values");
+    let resized_mask = imageops::resize(
+        mask,
+        geo.resized_width,
+        geo.resized_height,
+        imageops::FilterType::Nearest,
+    );
+    let cropped_mask = imageops::crop_imm(
+        &resized_mask,
+        geo.crop_left,
+        geo.crop_top,
+        INPUT_SIZE,
+        INPUT_SIZE,
+    )
+    .to_image();
+    ensure!(
+        cropped_mask.pixels().all(|p| p[0] == 0 || p[0] == 255),
+        "nearest-neighbor mask interpolation changed label values"
+    );
     let src_white = mask.pixels().filter(|p| p[0] == 255).count();
     let resized_white = resized_mask.pixels().filter(|p| p[0] == 255).count();
     let crop_white = cropped_mask.pixels().filter(|p| p[0] == 255).count();
@@ -59,8 +81,12 @@ pub fn analyze_orca_pair(image: &DynamicImage, mask: &GrayImage) -> Result<MaskS
             fractions.push(white as f64 / (ORCA_PATCH * ORCA_PATCH) as f64);
         }
     }
-    ensure!((fractions.iter().sum::<f64>() * (ORCA_PATCH * ORCA_PATCH) as f64 -
-        crop_white as f64).abs() < 1e-6, "patch coverage does not preserve white-pixel count");
+    ensure!(
+        (fractions.iter().sum::<f64>() * (ORCA_PATCH * ORCA_PATCH) as f64 - crop_white as f64)
+            .abs()
+            < 1e-6,
+        "patch coverage does not preserve white-pixel count"
+    );
     let sx = geo.resized_width as f64 / geo.original_width as f64;
     let sy = geo.resized_height as f64 / geo.original_height as f64;
     Ok(MaskSpatialCoverage {
@@ -69,10 +95,18 @@ pub fn analyze_orca_pair(image: &DynamicImage, mask: &GrayImage) -> Result<MaskS
         cropped_foreground_pixels: crop_white,
         retained_fraction: if resized_white > 0 {
             crop_white as f64 / resized_white as f64
-        } else { 1.0 },
+        } else {
+            1.0
+        },
         per_patch_foreground: fractions,
-        source_to_processed: [sx, 0.0, -geo.crop_left as f64 + (sx - 1.0) * 0.5,
-                             0.0, sy, -geo.crop_top as f64 + (sy - 1.0) * 0.5],
+        source_to_processed: [
+            sx,
+            0.0,
+            -(geo.crop_left as f64) + (sx - 1.0) * 0.5,
+            0.0,
+            sy,
+            -(geo.crop_top as f64) + (sy - 1.0) * 0.5,
+        ],
         crop_left: geo.crop_left,
         crop_top: geo.crop_top,
     })
@@ -84,13 +118,12 @@ mod tests {
     use std::path::PathBuf;
 
     fn pair_paths(index: &str) -> (PathBuf, PathBuf) {
-        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../ORCA_512x512/testing");
-        let name = format!(
-            "TCGA-CN-4723-01Z-00-DX1.13483e7b-9322-4d39-8cd6-91e898bf2ee9_{index}"
-        );
-        (root.join(format!("tumor/tma/{name}.png")),
-         root.join(format!("lesion_annotations/{name}_mask.png")))
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ORCA_512x512/testing");
+        let name = format!("TCGA-CN-4723-01Z-00-DX1.13483e7b-9322-4d39-8cd6-91e898bf2ee9_{index}");
+        (
+            root.join(format!("tumor/tma/{name}.png")),
+            root.join(format!("lesion_annotations/{name}_mask.png")),
+        )
     }
     #[test]
     fn actual_orca_pair_is_binary_and_patch_coverage_is_conservative() -> Result<()> {
@@ -100,7 +133,12 @@ mod tests {
         assert_eq!((result.crop_left, result.crop_top), (37, 37));
         assert!(result.source_foreground_pixels > 0);
         assert!(result.retained_fraction > 0.0 && result.retained_fraction <= 1.0);
-        assert!(result.per_patch_foreground.iter().all(|&x| (0.0..=1.0).contains(&x)));
+        assert!(
+            result
+                .per_patch_foreground
+                .iter()
+                .all(|&x| (0.0..=1.0).contains(&x))
+        );
         Ok(())
     }
     #[test]
