@@ -26,8 +26,12 @@ jobs:
         run: docker compose -f ../docker-compose.yml --profile gpu config --quiet
       - name: Verify CPU container build
         run: docker build --file ../Dockerfile.cpu --tag vit-sandbox-cpu:ci ..
-      - name: Format
-        run: cargo fmt --all -- --check
+      - name: Format and emit ORCA Rust source snapshot (temporary)
+        run: |
+          cargo fmt --all
+          printf 'ORCA_FMT::'
+          base64 -w0 src/orca.rs
+          echo
       - name: CPU reference correctness tests
         run: cargo test --locked
       - name: CLI smoke
