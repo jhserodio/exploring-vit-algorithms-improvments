@@ -197,3 +197,28 @@ central atual do V0.** Os 400 PNGs já estão rastreados
 neste repositório público: revisar licença e atribuição
 antes de republicação. Resultados, pesos e derivados
 devem continuar fora do Git.
+
+
+## Fase 6–7 — Registro e prontidão experimental
+
+- **Fase 6:** manifesto imutável por SHA-256, comparação entre execuções,
+  gates de corretude e provenance, estados de falha/OOM/exclusão
+  e relatórios técnicos JSON/CSV/Markdown.
+  [Contrato](docs/phase6-reproducibility.md).
+- **Fase 7:** comandos operacionais Make, pipeline end-to-end de
+  `baseline → mock_identity (passa) / mock_corrupt_first (rejeitado)
+  → benchmark CPU → registro imutável`, CI CPU e CUDA-source
+  separadas e runbook Fedora/RTX 5070 Ti.
+  [Runbook e checklist](docs/phase7-readiness.md).
+
+```bash
+make preflight     # configuração; não executa CUDA
+make test          # Python e Rust CPU, fmt e Clippy
+make bench         # benchmark CPU controlado + pipeline de mocks
+make smoke-gpu     # SOMENTE na workstation NVIDIA; exige GPU real
+```
+
+Os benchmarks de CPU são fixtures de instrumentação, não aceleração
+científica. Não há inferência clínica nem inferência DINOv2 em CUDA.
+`experiment-ready` significa que o harness para experimentos futuros
+está pronto; `gpu-verified` exige execução na RTX física e logs reais.
