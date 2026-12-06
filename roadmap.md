@@ -371,6 +371,103 @@ RTX 5070 Ti continua pendente como validação operacional local.
 O projeto não afirma ganhos de algoritmo, qualidade clínica ou
 forward DINOv2 completo em CUDA.
 
+## Revisão 3-R a 7-R — Prontidão algorítmica [PLANEJADA, NÃO IMPLEMENTADA]
+
+**Origem:** auditoria integral das fases 3–7 em 2026-12-06. O
+[plano técnico detalhado](docs/roadmap-refactor-3-7.md) especifica
+tarefas, dependências, riscos e a [matriz R3-01..R7-03](docs/roadmap-refactor-3-7.md#7-matriz-de-testes-planejados).
+
+**Regra fundamental:** preservar literalmente os contratos V0/F1/F2
+já concluídos. A conclusão histórica F3–F7 refere-se à **sandbox de
+mocks e instrumentação**, não demonstra que o DINOv2 real execute
+kernels candidatos intercambiáveis. `algorithm-experiment-ready`
+é um **novo estado**, ainda não atingido.
+
+### Fase 3-R — Despacho no DINOv2 real [P0; ABERTA]
+
+- [ ] **3-R.1:** versionar `ExperimentSpec`/`ExperimentRunner`, separar
+  `ModelAdapter` de `OperationBackend` e declarar capacidades verificadas.
+- [ ] **3-R.2:** evoluir registry Python/Rust de mocks para referência
+  DINOv2 real sem perder validação CLS/registers, shapes e tokens espaciais.
+- [ ] **3-R.3:** injetar reference, identity-wrapper e corrupt-first **no
+  forward real**, selecionáveis por operador e bloco, sem alterar V0.
+- [ ] **3-R.4:** especificar QKV/ScaledDotProductAttention, máscaras,
+  head dimensions, LayerNorm epsilon, GELU e LayerScale; preservar F1.
+- [ ] **3-R.5:** implementar trace opt-in de operação e hidden state
+  por camada, com saída somente de metadados agregados em CI.
+- [ ] **3-R.6:** CI: referência/identidade/corrupção em checkpoint real,
+  parity HF CLS+patches+CHW, negativos e regressão integral F2.
+
+**Gate:** R3-01..R3-09; não exigir novo algoritmo otimizado,
+treinamento, segmentação ou forward CUDA completo.
+
+### Fase 4-R — Benchmarks de trabalho real [P0/P1; ABERTA]
+
+- [ ] **4-R.1:** instrumentar operação despachada, bloco e forward
+  efetivamente executados, distinguindo preprocess/H2D/kernel/D2H.
+- [ ] **4-R.2:** perfis de workload com shapes reais,
+  pesos/inputs fixos, dimensão de batch suportada e backend verificado.
+- [ ] **4-R.3:** correção antes da medição; AB/BA e bootstrap
+  preservados; JIT/cold start reportado separadamente.
+- [ ] **4-R.4:** negativos para work diferente, false device,
+  input drift, OOM e regressões numéricas.
+
+**Gate:** R4-01..R4-03; sleep/checksum e add/mul GPU atuais
+continuam etiquetados como instrumentação, não ganho científico.
+
+### Fase 5-R — Ligação ORCA→métrica [P1; ABERTA]
+
+- [ ] **5-R.1:** associar hashes de ORCA/F2, crop, grade, split
+  e origem ao experimento, preservando 400 PNGs inalterados.
+- [ ] **5-R.2:** validar proveniência e métricas de operação em
+  schema próprio, separado de cobertura binária 0/255.
+- [ ] **5-R.3:** respeitar labels clínicos não confirmados,
+  WSI/µm/px nulos e direitos de redistribuição desconhecidos.
+- [ ] **5-R.4:** impedir tuning em `testing` e vazamento de
+  derivados/grupos entre splits.
+
+**Gate:** R5-01..R5-02 e testes originais F2/F5; nada declara
+qualidade de reconhecimento/segmentação de OSCC antecipadamente.
+
+### Fase 6-R — Manifest de execuções reais [P1; ABERTA]
+
+- [ ] **6-R.1:** schema v2 compatível com v1 incluindo
+  hipótese, operador, camada, implementação, código, checkpoint real.
+- [ ] **6-R.2:** dois benchmarks/forwards independentes por comparação,
+  não duas serializações de um `report` único.
+- [ ] **6-R.3:** gates separados para integridade, corretude
+  numérica e tempo estatístico; suportar aproximações declaradas.
+- [ ] **6-R.4:** JSON/CSV/Markdown content-addressed, sem publicar
+  imagens/máscaras/IDs TCGA; falhas/OOM/exclusões preservadas.
+
+**Gate:** R6-01..R6-02; variação de tempo não reprova CI por si.
+
+### Fase 7-R — Aceite com modelo e checkpoint reais [P0/P1; ABERTA]
+
+- [ ] **7-R.1:** preservar os comandos atuais e acrescentar aceite
+  CPU com o checkpoint V0 (separado da suíte rápida sem pesos).
+- [ ] **7-R.2:** E2E ORCA original→preprocess V0→DINOv2 real→
+  operador selecionado→CLS/patches→medição→registro.
+- [ ] **7-R.3:** identidade passa e corrupção em uma camada
+  real é detectada, ambas com prova do backend escolhido.
+- [ ] **7-R.4:** CI de PR com gatilhos para dispatcher/backend;
+  parity V0, auditoria F2, source-build CUDA e testes negativos.
+- [ ] **7-R.5:** checklist para novas hipóteses e runbook GPU
+  mantém `source-ready` distinto de `gpu-verified`.
+
+**Gate:** R7-01..R7-03; somente então declarar
+`algorithm-experiment-ready`. CUDA físico na RTX permanece
+validação local separada, nunca inferida da compilação da CI.
+
+**Ordem obrigatória:** F3-R (contrato→despacho→paridade) →
+F4-R (medição) → F5-R/F6-R (proveniência/registry) →
+F7-R (aceite). F5 técnica histórica continua concluída.
+
+**Escopo de `feat/updating-roadmap`:** apenas a especificação
+e testes automáticos de consistência desta revisão. Todas as
+caixas **3-R..7-R permanecem desmarcadas**, porque a implementação
+pertence às próximas etapas da sandbox.
+
 ## Evidências e estados
 
 - `source-ready`: estrutura, dependências e código CUDA compilaram.
